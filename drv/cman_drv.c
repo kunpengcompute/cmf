@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0
 
 /**
+ * Copyright (C) 2025 Huawei Technologies Co., Ltd.
  * @file cman_drv.c
  * @brief Kunpeng Cache Management kernel driver implementation
- * Copyright (C) 2025 Huawei Technologies Co., Ltd.
  * @details The kernel driver implementation for Kunpeng Cache Management Framework.
  * Contains the following functionalities:
  * - L2 Instruction/Data partitioning

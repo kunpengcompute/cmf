@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-2.0 */
 
 /**
- * @file cman_drv.h
  * Copyright (C) 2025 Huawei Technologies Co., Ltd.
+ * @file cman_drv.h
  * @brief Kunpeng Cache Management kernel driver definitions
  */
 
