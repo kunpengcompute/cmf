@@ -17,7 +17,6 @@
  * with this program; if not, see <https://www.gnu.org/licenses/>.
  *
  * @file platform_info.h
- * @authors khalik.kasimov@huawei.com ilia.kurakin@huawei.com alexandr.kurylev@huawei.com
  * @brief Hisilicon platform specific definitions
  */
 
@@ -42,11 +41,11 @@ MODULE_LICENSE("GPL");
 typedef struct hw_capabilities {
 	u32 cpu_part;
 	struct {
-		u32 cws_num;
+		u64 cws_num;
 		u64 max_mask;
-		s32 restrict_granularity;
-		u32 capacity;
-		u32 cacheline_sz;
+		s64 restrict_granularity;
+		u64 capacity;
+		u64 cacheline_sz;
 	} l2;
 } hisi_hw_caps_t;
 

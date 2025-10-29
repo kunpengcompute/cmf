@@ -28,4 +28,3 @@ clean:
 .PHONY : install
 install:
 	sudo rmmod -s cman || true
-	sudo insmod ./cman.ko

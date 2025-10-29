@@ -48,6 +48,7 @@ struct l2_partition_ioctl_args {
 	s32 cpu;
 	u64 l2_partition_dmask;
 	u64 l2_partition_imask;
+	u64 reg_value;
 };
 #pragma pack(pop)
 
@@ -59,8 +60,8 @@ struct l2_partition_ioctl_args {
  */
 #pragma pack(push, 8)
 struct hw_info_ioctl_args {
-	s32 l2_segment_size;
-	u32 l2_capacity;
+	s64 l2_segment_size;
+	u64 l2_capacity;
 };
 #pragma pack(pop)
 

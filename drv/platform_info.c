@@ -18,7 +18,6 @@
  *
  * @file platform_info.c
  * @brief Hisilicon platform specific information gathering implementation
- *
  * @details The kernel driver implementation for Hisilicon platform specific information gathering,
  * which is used by Kunpeng Cache Management Framework.
  */
@@ -26,7 +25,6 @@
 
 #include "platform_info.h"
 #include "hw_regs_access.h"
-#include "cman_drv_impl.h"
 
 #include <linux/slab.h>
 
@@ -62,17 +60,21 @@ cman_drv_platform_info_init_common(void)
 {
 	u64 val = 0;
 	u32 ccidx = 0, csselr_val = 2;
-	u32 numsets = 0, linesize = 0;
+	u64 numsets = 0, linesize = 0;
 
 	val = cman_drv_memory_model_feature_reg_read();
 	ccidx = GET_CCIDX(val);
 	if (!cman_drv_csselr_el1_write(csselr_val))
 		return -EIO;
 	val = cman_drv_ccsidr_el1_read();
-	linesize = (val & GENMASK(2,0)) + 4;
+	linesize = (val & GENMASK(2, 0)) + 4;
 	linesize = 1 << linesize;
 	hisi_hw_caps.l2.cacheline_sz = linesize;
 	hisi_hw_caps.l2.cws_num = CCSIDR_EL1_ASSOC(val, ccidx) + 1;
+	if(hisi_hw_caps.l2.cws_num >= 64 || hisi_hw_caps.l2.cws_num < 2) {
+		pr_err("cws_num is invalid, cws_num = %llu\n", hisi_hw_caps.l2.cws_num);
+		return -EINVAL;
+	}
 	hisi_hw_caps.l2.max_mask = GENMASK(hisi_hw_caps.l2.cws_num - 1, 0);
 
 	if (ccidx != 0) {

@@ -38,7 +38,6 @@
 #include <linux/version.h>
 
 #include "cman_drv.h"
-#include "cman_drv_impl.h"
 #include "platform_info.h"
 #include "hw_regs_access.h"
 
@@ -75,17 +74,12 @@ static pid_t process_id;
 /**
  * Counter for number of times open method is called for calling process.
  */
-static u32 opens_num;
+static u32 opens_num = 0;
 
 /**
  * Spinlock variable used by Kunpeng Cache Management kernel driver.
  */
-spinlock_t cman_lock;
-
-/**
- * Stores the current interrupt enable state.
- */
-static unsigned long cman_lock_flags;
+struct mutex cman_lock;
 
 /**
  * Checks whether provided L2 I/D partition masks are valid.
@@ -108,12 +102,12 @@ cman_drv_l2_check_set_masks(u64 l2_partition_dmask, u64 l2_partition_imask)
 		return EINVAL;
 	}
 	if (hweight32(l2_partition_dmask & hisi_hw_caps.l2.max_mask) > L2_NUM_ALLOWED_CWS(hisi_hw_caps.l2.cws_num)) {
-		pr_err("L2 Data mask - masking more than %u ways may cause L2 Cache and CPU hang\n",
+		pr_err("L2 Data mask - masking more than %llu ways may cause L2 Cache and CPU hang\n",
 			L2_NUM_ALLOWED_CWS(hisi_hw_caps.l2.cws_num));
 		return EPERM;
 	}
 	if (hweight32(l2_partition_imask & hisi_hw_caps.l2.max_mask) > L2_NUM_ALLOWED_CWS(hisi_hw_caps.l2.cws_num)) {
-		pr_err("L2 Instruction mask - masking more than %u ways may cause L2 Cache and CPU hang\n",
+		pr_err("L2 Instruction mask - masking more than %llu ways may cause L2 Cache and CPU hang\n",
 			L2_NUM_ALLOWED_CWS(hisi_hw_caps.l2.cws_num));
 		return EPERM;
 	}
@@ -165,7 +159,7 @@ cman_drv_l2_partition_get(struct l2_partition_ioctl_args __user *arg)
 	u64 l2_partition_regval = 0;
 
 	if (copy_from_user(&args, arg, sizeof(struct l2_partition_ioctl_args))) {
-		pr_err("Failed to copy userspace data\n");
+		pr_err("Failed to copy data from userspace\n");
 		return EBADE;
 	}
 
@@ -179,11 +173,13 @@ cman_drv_l2_partition_get(struct l2_partition_ioctl_args __user *arg)
 
 	set_cpus_allowed_ptr(current, cpumask_of(args.cpu));
 	l2_partition_regval = cman_drv_l2_partition_reg_read();
+	args.reg_value = l2_partition_regval;
 	cman_drv_l2_partition_get_masks_from_regval(l2_partition_regval, &args.l2_partition_dmask, &args.l2_partition_imask);
-	pr_debug("L2 Partition read: cpu id: %d, D-mask: 0x%llx, L2 I-mask: 0x%llx\n",
+	pr_debug("L2 Partition read: cpu id: %d, D-mask: 0x%llx, L2 I-mask: 0x%llx\n, L2 register_value: 0x%llx\n",
 		args.cpu,
 		args.l2_partition_dmask,
-		args.l2_partition_imask);
+		args.l2_partition_imask,
+		args.reg_value);
 
 	if (copy_to_user(arg, &args, sizeof(struct l2_partition_ioctl_args))) {
 		pr_err("Failed to copy data to userspace\n");
@@ -205,8 +201,6 @@ cman_drv_l2_partition_get(struct l2_partition_ioctl_args __user *arg)
 static noinline s64
 cman_drv_l2_partition_set_cpu(s32 cpu, u64 val)
 {
-	assert_spin_locked(&cman_lock);
-
 	if (!cman_drv_is_cpu_online(cpu))
 		return ECANCELED;
 
@@ -217,29 +211,6 @@ cman_drv_l2_partition_set_cpu(s32 cpu, u64 val)
 	}
 
 	return 0;
-}
-
-/**
- * Applies L2 I/D partition configuration for the whole system.
- *
- * @param val Value representing L2 I/D partiiton configuration to be applied.
- */
-static noinline void
-cman_drv_l2_partition_set_all(u64 val)
-{
-	s32 cpu = -1;
-	s64 ret = 0, retval;
-
-	assert_spin_locked(&cman_lock);
-
-	for (cpu = 0 ; cpu < nr_cpu_ids; cpu++) {
-		retval = cman_drv_l2_partition_set_cpu(cpu, val);
-		if (retval != 0)
-			ret = val;
-	}
-
-	if (!ret)
-		pr_debug("L2 I/D Partition configuration applied successfully for all CPUs\n");
 }
 
 /**
@@ -262,7 +233,7 @@ cman_drv_l2_partition_set(struct l2_partition_ioctl_args __user *arg)
 	s64 ret = -1;
 
 	if (copy_from_user(&args, arg, sizeof(struct l2_partition_ioctl_args))) {
-		pr_err("Failed to copy userspace data\n");
+		pr_err("Failed to copy data from userspace\n");
 		return EBADE;
 	}
 
@@ -272,9 +243,7 @@ cman_drv_l2_partition_set(struct l2_partition_ioctl_args __user *arg)
 	}
 	l2_partition_regval = cman_drv_l2_part_construct_regval(args.l2_partition_dmask, args.l2_partition_imask);
 
-	if (args.cpu == -1) {
-		cman_drv_l2_partition_set_all(l2_partition_regval);
-	} else if (args.cpu < 0 || args.cpu >= nr_cpu_ids) {
+	if (args.cpu < 0 || args.cpu >= nr_cpu_ids>) {
 		pr_err("cpu id %d is out of boundaries\n", args.cpu);
 		return EINVAL;
 	} else {
@@ -358,27 +327,6 @@ cman_drv_reset_l2_partition_cpu(s32 cpu)
 }
 
 /**
- * Resets L2 I/D partition configuration for the whole system.
- */
-static noinline void
-cman_drv_reset_l2_partition_all(void)
-{
-	s32 cpu = -1;
-	s64 ret = 0, val;
-
-	assert_spin_locked(&cman_lock);
-
-	for (cpu = 0 ; cpu < nr_cpu_ids; cpu++) {
-		val = cman_drv_reset_l2_partition_cpu(cpu);
-		if (val != 0)
-			ret = val;
-	}
-
-	if (!ret)
-		pr_debug("L2 I/D partition configuration reset successfully for all CPUs\n");
-}
-
-/**
  * Accepts userspace data and resets L2 partition configuration.
  * @param  arg  Arguments passed from the userspace.
  * @return      0 in case of successful reset operation.
@@ -399,9 +347,7 @@ cman_drv_reset_l2_partition(s32 __user *arg)
 		return EBADE;
 	}
 
-	if (cpu == -1) {
-		cman_drv_reset_l2_partition_all();
-	} else if (cpu < 0 || cpu >= nr_cpu_ids) {
+	if (cpu < 0 || cpu >= nr_cpu_ids) {
 		pr_err("cpu id %d is out of boundaries\n", cpu);
 		return EINVAL;
 	} else {
@@ -439,15 +385,15 @@ cman_drv_ioctl_unsafe(u32 cmd, unsigned long arg)
 
 	switch (cmd) {
 	case CMAN_L2_PART_GET:
-		return cman_drv_l2_partition_get(uarg);
+		return cman_drv_l2_partition_get((struct l2_partition_ioctl_args __user *)uarg);
 	case CMAN_L2_PART_SET:
-		return cman_drv_l2_partition_set(uarg);
+		return cman_drv_l2_partition_set((struct l2_partition_ioctl_args __user *)uarg);
 	case CMAN_VERSION:
-		return cman_drv_version(uarg);
+		return cman_drv_version((s32 __user *)uarg);
 	case CMAN_HW_INFO:
-		return cman_drv_get_hw_info(uarg);
+		return cman_drv_get_hw_info((struct hw_info_ioctl_args __user *)uarg);
 	case CMAN_RESET_L2_PART:
-		return cman_drv_reset_l2_partition(uarg);
+		return cman_drv_reset_l2_partition((s32 __user *)uarg);
 	default:
 		return ENOTTY;
 	}
@@ -472,13 +418,13 @@ cman_drv_ioctl_unsafe(u32 cmd, unsigned long arg)
  *              ENOTTY        Unknown ioctl request.
  */
 static noinline long
-cman_drv_unlocked_ioctl(struct file *filp, u32 cmd, unsigned long arg) //todo
+cman_drv_unlocked_ioctl(struct file *filp, u32 cmd, unsigned long arg)
 {
 	s64 ret = -1;
 
-	spin_lock_irqsave(&cman_lock, cman_lock_flags);
+	mutex_lock(&cman_lock);
 	ret = cman_drv_ioctl_unsafe(cmd, arg);
-	spin_unlock_irqrestore(&cman_lock, cman_lock_flags);
+	mutex_unlock(&cman_lock);
 
 	return ret;
 }
@@ -498,7 +444,7 @@ cman_drv_open(struct inode *inode, struct file *filp)
 {
 	s32 ret = 0;
 
-	spin_lock_irqsave(&cman_lock, cman_lock_flags);
+	mutex_lock(&cman_lock);
 	if (opens_num) {
 		if (current->pid != process_id) {
 			ret = -EBUSY;
@@ -512,9 +458,8 @@ cman_drv_open(struct inode *inode, struct file *filp)
 		process_id = current->pid;
 	}
 	opens_num++;
-
 fini:
-	spin_unlock_irqrestore(&cman_lock, cman_lock_flags);
+	mutex_unlock(&cman_lock);
 
 	return ret;
 }
@@ -529,10 +474,23 @@ fini:
 static s32
 cman_drv_close(struct inode *inode, struct file *filp)
 {
-	spin_lock_irqsave(&cman_lock, cman_lock_flags);
-	opens_num--;
-	spin_unlock_irqrestore(&cman_lock, cman_lock_flags);
-
+	mutex_lock(&cman_lock);
+	if (!inode || !filp) {
+		pr_err("file_close: invalid parameters\n");
+		goto error_end;
+	}
+	if (opens_num > 0) {
+		opens_num--;
+		goto fini;
+	} else {
+		pr_err("file_close: opens_num underflow\n");
+		goto error_end;
+	}
+rror_end:
+	mutex_unlock(&cman_lock);
+	return -EINVAL;
+fini:
+	mutex_unlock(&cman_lock);
 	return 0;
 }
 
@@ -597,7 +555,7 @@ static s32 __init cman_drv_init(void)
 
 	result = cdev_add(&dev->cdev, dev->dev_num, 1);
 	if (result < 0) {
-		pr_err("Cannot allocate major number for device\n");
+		pr_err("Cannot add major number for device\n");
 		goto fail_add_cdev;
 	}
 
@@ -628,14 +586,13 @@ static s32 __init cman_drv_init(void)
 	process_id = 0;
 	opens_num = 0;
 
-	spin_lock_init(&cman_lock);
+	mutex_init(&cman_lock);
 
-	spin_lock_irqsave(&cman_lock, cman_lock_flags);
+	mutex_lock(&cman_lock, cman_lock_flags);
 	result = cman_drv_platform_info_init();
-	spin_unlock_irqrestore(&cman_lock, cman_lock_flags);
+	mutex_unlock(&cman_lock, cman_lock_flags);
 	if (result < 0)
 		goto fail_platform_init;
-
 	return 0;
 
 fail_platform_init:
