@@ -48,7 +48,6 @@ struct l2_partition_ioctl_args {
 	s32 cpu;
 	u64 l2_partition_dmask;
 	u64 l2_partition_imask;
-	u64 reg_value;
 };
 #pragma pack(pop)
 

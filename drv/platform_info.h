@@ -39,7 +39,7 @@ MODULE_LICENSE("GPL");
  *  @brief  Struct containing hardware capabilities.
  */
 typedef struct hw_capabilities {
-	u32 cpu_part;
+	u64 cpu_part;
 	struct {
 		u64 cws_num;
 		u64 max_mask;

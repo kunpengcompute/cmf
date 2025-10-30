@@ -49,7 +49,7 @@ struct Configuration
 
 };
 
-std::ostream& operator<<(std::ostream& stream, Configuration::Common::Mode m)
+static std::ostream& operator<<(std::ostream& stream, Configuration::Common::Mode m)
 {
     switch (m) {
     case Configuration::Common::Mode::unspecified:
@@ -65,7 +65,7 @@ std::ostream& operator<<(std::ostream& stream, Configuration::Common::Mode m)
     return stream;
 }
 
-void validate(boost::any& v,
+static void validate(boost::any& v,
     std::vector<std::string> const& values,
     Configuration::Common::Mode*,
     int)
@@ -86,7 +86,7 @@ void validate(boost::any& v,
     v = boost::any(Configuration::Common::Mode(result));
 }
 
-bool parse_hex_input(std::string str, unsigned long *val)
+static bool parse_hex_input(std::string str, unsigned long *val)
 {
     try {
         size_t pos;
@@ -104,13 +104,13 @@ bool parse_hex_input(std::string str, unsigned long *val)
     }
 }
 
-void print_generic_error_msg(Configuration::Common::Mode mode, int cpu_id)
+static void print_generic_error_msg(Configuration::Common::Mode mode, int cpu_id)
 {
     std::cerr << "Current CPU " << cpu_id << " on Mode " << mode << ": operation failed with error - \'" <<
                 strerror(errno) << "\'"<< std::endl;
 }
 
-void validate_cpu(po::variables_map parsedOptions, Configuration conf)
+static void validate_cpu(po::variables_map parsedOptions, Configuration conf)
 {
     int min_cpu_id = -1;
 
@@ -136,7 +136,7 @@ void validate_cpu(po::variables_map parsedOptions, Configuration conf)
     }
 }
 
-std::vector<ssize_t>
+static std::vector<ssize_t>
 handle_features_reset(Configuration conf)
 {
     size_t all_cpu_num = sysconf(_SC_NPROCESSORS_CONF);
@@ -144,7 +144,7 @@ handle_features_reset(Configuration conf)
 
     switch (conf.common.mode) {
     case Configuration::Common::Mode::l2_restrict:
-        for(size_t cpu_id = conf.common.start_cpu; cpu_id <= conf.common.end_cpu; cpu_id++) {
+        for(auto cpu_id = conf.common.start_cpu; cpu_id <= conf.common.end_cpu; cpu_id++) {
             reset_info[cpu_id] = cman_uapi_reset_l2_partition(cpu_id);
         }
         break;
@@ -157,11 +157,10 @@ handle_features_reset(Configuration conf)
 struct CpuDealInfo{
     unsigned long dmask = 0;
     unsigned long imask = 0;
-    unsigned long reg_val = 0;
     ssize_t ret = -1;
 };
 
-std::pair<std::string, std::vector<CpuDealInfo>>
+static std::pair<std::string, std::vector<CpuDealInfo>>
 l2_restrict_mode_exec(po::variables_map parsedOptions, Configuration conf, std::string l2_dmask, std::string l2_imask)
 {
     std::string op;
@@ -184,13 +183,13 @@ l2_restrict_mode_exec(po::variables_map parsedOptions, Configuration conf, std::
             exit(1);
         }
         op = "set";
-        for(size_t cpu_id = conf.common.start_cpu; cpu_id <= conf.common.end_cpu; cpu_id++) {
+        for(auto cpu_id = conf.common.start_cpu; cpu_id <= conf.common.end_cpu; cpu_id++) {
             vec_info[cpu_id].ret = cman_uapi_l2_partition_set(cpu_id, conf.l2_restrict.dmask, conf.l2_restrict.imask);
         }
     } else {
         op = "get";
-        for(size_t cpu_id = conf.common.start_cpu; cpu_id <= conf.common.end_cpu; cpu_id++) {
-            vec_info[cpu_id].ret = cman_uapi_l2_partition_get(cpu_id, &vec_info[cpu_id].dmask, &vec_info[cpu_id].imask, &vec_info[cpu_id].reg_val);
+        for(auto cpu_id = conf.common.start_cpu; cpu_id <= conf.common.end_cpu; cpu_id++) {
+            vec_info[cpu_id].ret = cman_uapi_l2_partition_get(cpu_id, &vec_info[cpu_id].dmask, &vec_info[cpu_id].imask);
         }
     }
     return std::make_pair(op, vec_info);
@@ -199,7 +198,7 @@ l2_restrict_mode_exec(po::variables_map parsedOptions, Configuration conf, std::
 int main(int argc, char* argv[])
 {
     Configuration conf;
-    std::string l2_dmask, l2_imask, register_value;
+    std::string l2_dmask, l2_imask;
     ssize_t ret = -1;
     char str[300];
 
@@ -277,14 +276,15 @@ int main(int argc, char* argv[])
     if (parsedOptions.count("reset")) {
         bool cpu_reset_success = true;
         reset_info = handle_features_reset(conf);
-        for(size_t cpu_id = conf.common.start_cpu; cpu_id <= conf.common.end_cpu; cpu_id++) {
+        for(auto cpu_id = conf.common.start_cpu; cpu_id <= conf.common.end_cpu; cpu_id++) {
             if (reset_info[cpu_id] < 0) {
                 cpu_reset_success = false;
                 std::cerr <<"CPU: " << cpu_id <<  "set Mode " << conf.common.mode << " reset: operation failed with error - \'" <<
                     strerror(errno) << "\'"<< std::endl;
             }
             if (reset_info[cpu_id] > 0) {
-                std::cerr << "CPU: " << cpu_id << "Reset operation is not supported for the specified \'--mode,-m\'." << std::endl;
+                cpu_reset_success = false;
+                std::cerr << "CPU: " << cpu_id << " Reset operation is not supported for the specified \'--mode,-m\'." << std::endl;
             }
         }
         if(cpu_reset_success) {
@@ -299,7 +299,7 @@ int main(int argc, char* argv[])
         {
         auto pair_info = l2_restrict_mode_exec(parsedOptions, conf, l2_dmask, l2_imask);
         bool cpu_set_success = true;
-        for(size_t cpu_id = conf.common.start_cpu; cpu_id <= conf.common.end_cpu; cpu_id++) {
+        for(auto cpu_id = conf.common.start_cpu; cpu_id <= conf.common.end_cpu; cpu_id++) {
             if(pair_info.second[cpu_id].ret < 0) {
                 print_generic_error_msg(conf.common.mode, cpu_id);
                 cpu_set_success = false;
@@ -312,11 +312,11 @@ int main(int argc, char* argv[])
                 " set Mode " << conf.common.mode << " " << pair_info.first <<
                              ": success!" << std::endl;
             } else {
-                for(size_t cpu_id = conf.common.start_cpu; cpu_id <= conf.common.end_cpu; cpu_id++) {
+                for(auto cpu_id = conf.common.start_cpu; cpu_id <= conf.common.end_cpu; cpu_id++) {
                     std::cout << "Mode " << conf.common.mode << " " << pair_info.first <<
-                                ": success! CPU: " << cpu_id << "; D-mask: 0x" << std::hex <<
-                                pair_info.second[cpu_id].dmask << ", I-mask: 0x" << pair_info.second[cpu_id].imask << std::dec <<
-                                "; Register value: 0x" << pair_info.second[cpu_id].reg_val << std::dec << std::endl;
+                    ": success! CPU: " << cpu_id << "; D-mask: 0x" << std::hex <<
+                    pair_info.second[cpu_id].dmask << ", I-mask: 0x" << pair_info.second[cpu_id].imask << std::dec <<
+                    ";" << std::endl;
                 }
             }
         }

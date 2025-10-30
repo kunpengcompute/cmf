@@ -70,7 +70,7 @@ int cman_uapi_init(void);
  * @exception ECANCELED     CPU is not online.
  * @exception EIDRM         CMAN libuapi is not initialized, but function is tried to be called.
  */
-ssize_t cman_uapi_l2_partition_get(int cpu, unsigned long* dmask, unsigned long* imask, unsigned long* reg_val);
+ssize_t cman_uapi_l2_partition_get(int cpu, unsigned long* dmask, unsigned long* imask);
 
 /**
  * Writes specified mask into L2 I/D partition register for the specified core.

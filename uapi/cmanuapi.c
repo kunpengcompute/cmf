@@ -37,7 +37,6 @@ typedef struct l2_partition_ioctl_args
     int cpu;
     unsigned long l2_partition_dmask;
     unsigned long l2_partition_imask;
-    unsigned long reg_value;
 } l2_partition_ioctl_args_t;
 #pragma pack(pop)
 
@@ -55,14 +54,13 @@ static int open_cman_device(void)
     return open("/dev/cman_dev", O_RDWR);
 }
 
-static l2_partition_ioctl_args_t populate_l2_partition_ioctl_args(int cpu, unsigned long dmask, unsigned long imask, unsigned long reg_val)
+static l2_partition_ioctl_args_t populate_l2_partition_ioctl_args(int cpu, unsigned long dmask, unsigned long imask)
 {
     l2_partition_ioctl_args_t args;
 
     args.cpu = cpu;
     args.l2_partition_dmask = dmask;
     args.l2_partition_imask = imask;
-    args.reg_value = reg_val;
 
     return args;
 }
@@ -122,18 +120,18 @@ static int cman_uapi_init_DRV(void)
     return 0;
 }
 
-static ssize_t cman_uapi_l2_partition_get_DRV(int cpu, unsigned long* dmask, unsigned long* imask, unsigned long* reg_val)
+static ssize_t cman_uapi_l2_partition_get_DRV(int cpu, unsigned long* dmask, unsigned long* imask)
 {
     int e = 0, result = 0;
     errno = 0;
 
-    if (dmask == NULL || imask == NULL || reg_val == NULL)
+    if (dmask == NULL || imask == NULL)
     {
         errno = EINVAL;
         return -1;
     }
 
-    l2_partition_ioctl_args_t args = populate_l2_partition_ioctl_args(cpu, 0, 0, 0);
+    l2_partition_ioctl_args_t args = populate_l2_partition_ioctl_args(cpu, 0, 0);
 
     e = ioctl(fd, CMAN_L2_PART_GET, &args);
     if (e) {
@@ -141,7 +139,6 @@ static ssize_t cman_uapi_l2_partition_get_DRV(int cpu, unsigned long* dmask, uns
     } else {
         *dmask = args.l2_partition_dmask;
         *imask = args.l2_partition_imask;
-        *reg_val = args.reg_value;
     }
     errno = e;
 
@@ -153,7 +150,7 @@ static ssize_t cman_uapi_l2_partition_set_DRV(int cpu, unsigned long dmask, unsi
     int e = 0, result = 0;
     errno = 0;
 
-    l2_partition_ioctl_args_t args = populate_l2_partition_ioctl_args(cpu, dmask, imask, 0);
+    l2_partition_ioctl_args_t args = populate_l2_partition_ioctl_args(cpu, dmask, imask);
 
     e = ioctl(fd, CMAN_L2_PART_SET, &args);
     if (e)
@@ -184,7 +181,7 @@ static int cman_uapi_reset_l2_partition_DRV(int cpu)
 }
 
 typedef int     (*cman_uapi_init_t)(void);
-typedef ssize_t (*cman_uapi_l2_partition_get_t)(int cpu, unsigned long* dmask, unsigned long* imask, unsigned long* reg_val);
+typedef ssize_t (*cman_uapi_l2_partition_get_t)(int cpu, unsigned long* dmask, unsigned long* imask);
 typedef ssize_t (*cman_uapi_l2_partition_set_t)(int cpu, unsigned long dmask, unsigned long imask);
 typedef hw_info_ioctl_args_t (*cman_uapi_hw_info_t)(void);
 typedef int     (*cman_uapi_reset_l2_partition_t)(int cpu);
@@ -249,12 +246,12 @@ static void fini(void)
     return dispatch.fini();
 }
 
-ssize_t cman_uapi_l2_partition_get(int cpu, unsigned long* dmask, unsigned long* imask, unsigned long* reg_val)
+ssize_t cman_uapi_l2_partition_get(int cpu, unsigned long* dmask, unsigned long* imask)
 {
     if (check_initialized() < 0)
         return -1;
 
-    return dispatch.cman_uapi_l2_partition_get(cpu, dmask, imask, reg_val);
+    return dispatch.cman_uapi_l2_partition_get(cpu, dmask, imask);
 }
 
 ssize_t cman_uapi_l2_partition_set(int cpu, unsigned long dmask, unsigned long imask)

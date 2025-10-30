@@ -173,13 +173,11 @@ cman_drv_l2_partition_get(struct l2_partition_ioctl_args __user *arg)
 
 	set_cpus_allowed_ptr(current, cpumask_of(args.cpu));
 	l2_partition_regval = cman_drv_l2_partition_reg_read();
-	args.reg_value = l2_partition_regval;
 	cman_drv_l2_partition_get_masks_from_regval(l2_partition_regval, &args.l2_partition_dmask, &args.l2_partition_imask);
-	pr_debug("L2 Partition read: cpu id: %d, D-mask: 0x%llx, L2 I-mask: 0x%llx\n, L2 register_value: 0x%llx\n",
+	pr_debug("L2 Partition read: cpu id: %d, D-mask: 0x%llx, L2 I-mask: 0x%llx\n,
 		args.cpu,
 		args.l2_partition_dmask,
-		args.l2_partition_imask,
-		args.reg_value);
+		args.l2_partition_imask);
 
 	if (copy_to_user(arg, &args, sizeof(struct l2_partition_ioctl_args))) {
 		pr_err("Failed to copy data to userspace\n");
