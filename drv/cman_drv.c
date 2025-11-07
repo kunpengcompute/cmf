@@ -174,7 +174,7 @@ cman_drv_l2_partition_get(struct l2_partition_ioctl_args __user *arg)
 	set_cpus_allowed_ptr(current, cpumask_of(args.cpu));
 	l2_partition_regval = cman_drv_l2_partition_reg_read();
 	cman_drv_l2_partition_get_masks_from_regval(l2_partition_regval, &args.l2_partition_dmask, &args.l2_partition_imask);
-	pr_debug("L2 Partition read: cpu id: %d, D-mask: 0x%llx, L2 I-mask: 0x%llx\n,
+	pr_debug("L2 Partition read: cpu id: %d, D-mask: 0x%llx, L2 I-mask: 0x%llx\n",
 		args.cpu,
 		args.l2_partition_dmask,
 		args.l2_partition_imask);
@@ -241,7 +241,7 @@ cman_drv_l2_partition_set(struct l2_partition_ioctl_args __user *arg)
 	}
 	l2_partition_regval = cman_drv_l2_part_construct_regval(args.l2_partition_dmask, args.l2_partition_imask);
 
-	if (args.cpu < 0 || args.cpu >= nr_cpu_ids>) {
+	if (args.cpu < 0 || args.cpu >= nr_cpu_ids) {
 		pr_err("cpu id %d is out of boundaries\n", args.cpu);
 		return EINVAL;
 	} else {
@@ -484,7 +484,7 @@ cman_drv_close(struct inode *inode, struct file *filp)
 		pr_err("file_close: opens_num underflow\n");
 		goto error_end;
 	}
-rror_end:
+error_end:
 	mutex_unlock(&cman_lock);
 	return -EINVAL;
 fini:
@@ -586,9 +586,9 @@ static s32 __init cman_drv_init(void)
 
 	mutex_init(&cman_lock);
 
-	mutex_lock(&cman_lock, cman_lock_flags);
+	mutex_lock(&cman_lock);
 	result = cman_drv_platform_info_init();
-	mutex_unlock(&cman_lock, cman_lock_flags);
+	mutex_unlock(&cman_lock);
 	if (result < 0)
 		goto fail_platform_init;
 	return 0;
