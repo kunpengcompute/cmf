@@ -1,14 +1,13 @@
 project(cman_uapi)
 cmake_minimum_required(VERSION 3.22)
 
-if(ENABLE_COV)
-    SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fprofile-arcs -ftest-coverage")
-    SET(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fprofile-arcs -ftest-coverage")
-endif()
-
 set(CMANUAPI_DIR "${PROJECT_SOURCE_DIR}")
 set(CMANUAPI_DIR "${PROJECT_SOURCE_DIR}" PARENT_SCOPE)
 message(STATUS "CMANUAPI DIR ${CMANUAPI_DIR}")
+
+if(NOT DEFINED ENABLE_ASAN AND NOT DEFINED ENABLE_COV)
+    add_compile_options(-fPIE)
+endif()
 
 find_package(Boost COMPONENTS program_options REQUIRED)
 
