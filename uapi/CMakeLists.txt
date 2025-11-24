@@ -5,8 +5,9 @@ set(CMANUAPI_DIR "${PROJECT_SOURCE_DIR}")
 set(CMANUAPI_DIR "${PROJECT_SOURCE_DIR}" PARENT_SCOPE)
 message(STATUS "CMANUAPI DIR ${CMANUAPI_DIR}")
 
-if(NOT DEFINED ENABLE_ASAN AND NOT DEFINED ENABLE_COV)
+if(NOT ENABLE_ASAN AND NOT ENABLE_COV)
     add_compile_options(-fPIE)
+    add_link_options(-pie)
 endif()
 
 find_package(Boost COMPONENTS program_options REQUIRED)
