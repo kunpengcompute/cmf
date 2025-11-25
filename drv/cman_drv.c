@@ -497,7 +497,7 @@ fini:
  * Each field in the structure points to the function in the driver
  * that implements a specific operation (open, release, unlocked_ioctl).
  */
-static struct file_operations fops = {
+static const struct file_operations fops = {
 	.owner = THIS_MODULE,
 	.open = cman_drv_open,
 	.release = cman_drv_close,
