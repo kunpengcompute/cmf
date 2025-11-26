@@ -41,73 +41,103 @@ CMF通过变更硬件寄存器的值影响系统中L2 cache等资源的分配，
 
 ## 编译步骤
 步骤1 安装编译工具。
-    ```
-    yum install -y gcc g++ make cmake boost-devel
-    ```
+
+```
+yum install -y gcc g++ make cmake boost-devel
+```
+
 步骤2 安装内核源码。OS内核可直接使用yum安装内核源码。
-    1. 查看当前环境内核版本。
-    ```
-    uname -a
-    ```
-    回显如下。
-    ```
-    Linux localhost.localdomain 5.10.0-216.0.0.115.oe2203sp4.aarch64 #1 SMP Thu Jun 27 15:22:10 CST 2024 aarch64 aarch64 aarch64 GNU/Linux
-    ```
-    可以看到当前内核版本为5.10.0-216.0.0.115.oe2203sp4。
-    2. 安装对应版本的内核源码。
+
+1. 查看当前环境内核版本。
+
+```
+uname -a
+```
+
+回显如下。
+
+```
+Linux localhost.localdomain 5.10.0-216.0.0.115.oe2203sp4.aarch64 #1 SMP Thu Jun 27 15:22:10 CST 2024 aarch64 aarch64 aarch64 GNU/Linux
+```
+
+可以看到当前内核版本为5.10.0-216.0.0.115.oe2203sp4。
+
+2. 安装对应版本的内核源码。
+
     ```
     yum install kernel-devel-5.10.0-216.0.0.115.oe2203sp4
     ```
 
 步骤3 编译驱动文件。
-    1. 进入CMF源码路径后创建“build”文件夹。
+
+1. 进入CMF源码路径后创建“build”文件夹。
+
     ```
     mkdir build
     ```
-    2. 进入创建的“build”文件夹。
+
+2. 进入创建的“build”文件夹。
+
     ```
     cd build
     ```
-    3. 生成构建脚本。
+
+3. 生成构建脚本。
+
     ```
     cmake ..
     ```
-    4. 编译生成驱动文件。
+
+4. 编译生成驱动文件。
+
     ```
     make drv
     ```
-    5. 编译生成命令行工具。
+
+5. 编译生成命令行工具。
+
     ```
     make -j
     ```
-    编译生成的驱动文件cman.ko在CMF根目录下的“drv”文件夹内，命令行工具devcman位于“build/uapi”文件夹内。
+
+编译生成的驱动文件cman.ko在CMF根目录下的“drv”文件夹内，命令行工具devcman位于“build/uapi”文件夹内。
 
 ## 驱动使用说明
 - 查看驱动是否加载。
+
 ```
 lsmod | grep cman
 ```
+
 - 驱动加载命令。
-    1.进入cman.ko所在的目录“drv”下。
-    ```
-    cd drv
-    ```
-    2.加载驱动。
-    ```
-    insmod ./cman.ko
-    ```
+
+1.进入cman.ko所在的目录“drv”下。
+
+```
+cd drv
+```
+
+2.加载驱动。
+
+```
+insmod ./cman.ko
+```
+
 - 驱动卸载命令。
-    ```
-    rmmod -s cman
-    ```
+
+```
+rmmod -s cman
+```
 
 # 工具使用
 
 ## 基础用法
 执行--help命令可以查看所有参数。
+
 ```
 ./devcman --help
 ```
+
 devcman命令参数如下表所示。
 |  参数 | 范围 |默认值 |描述 |
 | ------------ | ------------ | ------------ | ------------ |
