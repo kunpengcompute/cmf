@@ -99,8 +99,8 @@ ssize_t cman_uapi_l2_partition_set(int cpu, unsigned long dmask, unsigned long i
  */
 #pragma pack(push, 8)
 typedef struct hw_info_ioctl_args {
-    int l2_segment_size;
-    unsigned int l2_capacity;
+    long long int l2_segment_size;
+    unsigned long long int l2_capacity;
 } hw_info_ioctl_args_t;
 #pragma pack(pop)
 

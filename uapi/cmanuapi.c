@@ -18,7 +18,6 @@
  */
 
 #include "cmanuapi.h"
-#include "cmanuapi_emu.h"
 
 #include <errno.h>
 #include <pthread.h>
@@ -209,21 +208,6 @@ int cman_uapi_init(void)
         pthread_mutex_lock(&initialization_lock);
         if (!initialized)
         {
-            /* There are two implementations supported: driver one and emu one. The emu one
-             * does not really lock anything in the cache but it emulates Kunpeng 920's
-             * behaviour in terms of number of registers and available memory
-             */
-            const char* version = getenv("CMAN_IMPL");
-            if (version && strcmp(version, "emu") == 0)
-            {
-                dispatch.cman_uapi_init = cman_uapi_init_EMU;
-                dispatch.cman_uapi_l2_partition_get = cman_uapi_l2_partition_get_EMU;
-                dispatch.cman_uapi_l2_partition_set = cman_uapi_l2_partition_set_EMU;
-                dispatch.cman_uapi_hw_info = cman_uapi_hw_info_EMU;
-                dispatch.cman_uapi_reset_l2_partition = cman_uapi_reset_l2_partition_EMU;
-                dispatch.fini = fini_EMU;
-            }
-            else
             {
                 dispatch.cman_uapi_init = cman_uapi_init_DRV;
                 dispatch.cman_uapi_l2_partition_get = cman_uapi_l2_partition_get_DRV;
