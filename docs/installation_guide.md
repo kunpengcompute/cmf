@@ -8,7 +8,7 @@
 
 |项目|配置|
 |--|--|
-|CPU|鲲鹏920 7280Z处理器|
+|CPU|鲲鹏920新型号处理器|
 
 
 **操作系统要求<a name="section6534163222819"></a>**
@@ -27,7 +27,6 @@
 |LPI|Disabled|Advanced -> Power And Performance Configuration -> CPU PM Control -> LPI -> Disabled|
 
 
-为保证您可以顺利地使用CMF，请确保所使用的环境信息在本章节提供的已验证环境范围内。
 ## 编译CMF<a name="ZH-CN_TOPIC_0000002518390192"></a>
 
 用户获取CMF源码，然后按照本章节提供的步骤对CMF进行编译安装。
@@ -134,6 +133,3 @@ git clone --branch v1.0.0 --depth 1 https://gitcode.com/boostkit/cmf.git
     ```
     rmmod -s cman
     ```
-
-用户获取CMF源码，然后按照本章节提供的步骤对CMF进行编译安装。
-

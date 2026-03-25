@@ -33,7 +33,7 @@
 
 |操作系统|CPU类型|
 |--|--|
-|openEuler 22.03 LTS SP4|鲲鹏920 7280Z处理器|
+|openEuler 22.03 LTS SP4|鲲鹏920新型号处理器|
 
 
 
@@ -47,7 +47,7 @@
 
 ### 使用注意事项<a name="ZH-CN_TOPIC_0000002518229368"></a>
 
-请参见《Kunpeng BoostKit 25.3.0 CMF 用户指南》。
+请参见[《Kunpeng BoostKit 25.3.0 CMF 用户指南》](https://www.hikunpeng.com/document/detail/zh/kunpengai/cmf/kunpengai_cmf_06_0001.html)。
 
 
 
@@ -75,17 +75,18 @@ CMF通过变更硬件寄存器的值影响系统中L2 Cache（二级缓存）、
 
 ### V25.3.0版本配套文档<a name="ZH-CN_TOPIC_0000002549869135"></a>
 
-|文档名称|内容简介|交付形式|
-|--|--|--|
-|《Kunpeng BoostKit 25.3.0 CMF 用户指南》|本文档提供CMF的安装、部署和开发指导。|鲲鹏社区|
-|《Kunpeng BoostKit 25.3.0 CMF 版本说明书》|本文档提供CMF的版本发布信息。|鲲鹏社区|
-|《Kunpeng BoostKit 25.3.0 CMF 开源软件声明》|本文档向用户介绍CMF使用到的开源软件说明。|鲲鹏社区|
-
-
+|  学习资源类别|  学习资源名称   |学习资源简介|
+| ------------ | ------------ |------------ |
+|  文档 | [版本说明书](./docs/release_notes.md) | 提供cmf每个发布版本的基础信息和特性更新信息。 |
+|  文档 | [项目介绍](./docs/introduction.md) | 提供cmf的概念和架构。 |
+|  文档 | [安装指南](./docs/installation_guide.md) | 提供cmf编译安装方法指导。 |
+|  文档 | [文档说明](./docs/menu_cmf.md) | 文档说明。 |
+|  文档 | [用户指南](./docs/user_guide.md) | 提供cmf快速入门指导。 |
+|  文档 | [最佳实践](./docs/best_practices.md) | 提供cmf使用实践案例。 |
 
 ### 获取文档的方法<a name="ZH-CN_TOPIC_0000002518389284"></a>
 
-您可以通过访问[鲲鹏社区](https://www.hikunpeng.com/document/detail/zh/SRA/overview/kunpengsra.html)浏览和获取相关文档。
+您可以通过访问[开源仓](https://gitcode.com/boostkit/cmf)浏览和获取相关文档。
 
 
 

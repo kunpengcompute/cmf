@@ -23,8 +23,16 @@ cmf/
 │   ├── cmanuapi.c             # 用户态 API 实现，封装 ioctl 调用逻辑
 │   ├── cmanuapi.h             # 用户态 API 头文件，供外部程序调用接口
 │   └── devcman.cpp            # 命令行工具主程序，解析参数并调用 API
+├── docs                       # 文档说明
+│   ├── release_notes.md       # 版本说明书
+│   ├── introduction.md        # 介绍
+│   ├── installation_guide.md  # 安装指南
+│   ├── menu_cmf.md            # 文档指南
+│   ├── user_guide.md          # 用户指南
+│   └── best_practices.md      # 最佳实践
 ├── CMakeListx.txt             # 项目构建配置文件
 ├── LICENSE                    # 开源许可证文件
+├── CCBY                       # 开源文档许可证文件
 └── README.md                  # 项目说明文档
 
 ```
@@ -32,7 +40,7 @@ cmf/
 
 
 # 版本说明
-cmf的版本说明包含cmf本身的版本以及对应软硬件版本要求，具体请参见[版本说明](./docs/change_history.md)。
+cmf的版本说明包含cmf本身的版本以及对应软硬件版本要求，具体请参见[版本说明书](./docs/release_notes.md)。
 
 |  CMF|  特性   |
 | ------------ | ------------ |
@@ -42,11 +50,12 @@ cmf的版本说明包含cmf本身的版本以及对应软硬件版本要求，�
 # 学习文档
 |  学习资源类别|  学习资源名称   |学习资源简介|
 | ------------ | ------------ |------------ |
-|  文档 | [发布说明书](./docs/release_notes.md) | 提供cmf每个发布版本的基础信息和特性更新信息。 |
+|  文档 | [版本说明书](./docs/release_notes.md) | 提供cmf每个发布版本的基础信息和特性更新信息。 |
 |  文档 | [项目介绍](./docs/introduction.md) | 提供cmf的概念和架构。 |
 |  文档 | [安装指南](./docs/installation_guide.md) | 提供cmf编译安装方法指导。 |
-|  文档 | [快速入门](./docs/user_guide.md) | 提供cmf快速入门指导。 |
-|  文档 | [最佳实践](./docs/best_practices.md) | 提供cmf使用时间案例。 |
+|  文档 | [文档说明](./docs/menu_cmf.md) | 文档指南。 |
+|  文档 | [用户指南](./docs/user_guide.md) | 提供cmf快速入门指导。 |
+|  文档 | [最佳实践](./docs/best_practices.md) | 提供cmf使用实践案例。 |
 
 
 # 环境部署
@@ -55,12 +64,18 @@ cmf的版本说明包含cmf本身的版本以及对应软硬件版本要求，�
 
 
 # 快速入门
-cmf的快速入门，包括命令参数说明、使用方法，具体见[快速入门](./docs/user_guide.md)
+cmf的快速入门，包括命令参数说明、使用方法，具体见[用户指南](./docs/user_guide.md)
 
 
-
-# 贡献指南
-如果使用过程中有任何问题，或者需要反馈特性需求和bug报告，可以提交issues联系我们，具体贡献方法可参考[这里](https://gitcode.com/boostkit/community/blob/master/docs/contributor/contributing.md)。同时也欢迎大家在[讨论专区](https://gitcode.com/boostkit/community/discussions)展开讨论交流。感谢您的支持。
+# 贡献声明
+欢迎大家为社区做贡献，如果使用过程中有任何问题/建议，或者需要反馈特性需求和bug报告，可以提交issues联系我们，具体贡献方法可参考[这里](https://gitcode.com/boostkit/community/blob/master/docs/contributor/contributing.md)。同时也欢迎大家在[讨论专区](https://gitcode.com/boostkit/community/discussions)展开讨论交流。感谢您的支持。
 
 # 许可证书
-本项目采用GPL-2.0许可证，详见[LICENSE](./LICENSE)文件
+本项目采用GPL-2.0许可证，详见[LICENSE](./LICENSE)文件。
+本项目文档适用CC-BY 4.0许可证，具体请参见[LICENSE](./CC-BY)文件。
+
+# 致谢
+CMF由华为公司的下列部门联合贡献：
+
+鲲鹏计算Boostkit开发部
+感谢来自社区的每一个PR，欢迎贡献CMF！
