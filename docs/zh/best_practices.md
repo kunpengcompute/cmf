@@ -1,6 +1,6 @@
 # 最佳实践
 
-以昇腾800I A3推理服务器为例，请参见《[CANN 安装指南](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/83RC1alpha001/softwareinst/instg/instg_quick.html?Mode=PmIns&OS=Debian&Software=cannToolKit)》请联系华为技术工程师获取《CANN 安装指南》进行软件环境的搭建并安装推理框架[vLLM-Ascend](https://github.com/vllm-project/vllm-ascend)。搭建完成后，即可加载CMF驱动并使能L2 I/D分离特性进行推理加速。
+以昇腾800I A3推理服务器为例，请参见《[CANN 安装指南](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/83RC1alpha001/softwareinst/instg/instg_quick.html?Mode=PmIns&OS=Debian&Software=cannToolKit)》进行软件环境的搭建并安装推理框架[vLLM-Ascend](https://github.com/vllm-project/vllm-ascend)。搭建完成后，即可加载CMF驱动并使能L2 I/D分离特性进行推理加速。
 
 ## 指定线程绑核原理
 
@@ -105,4 +105,4 @@ cpumask为一个掩码值，其格式为16进制，其二进制表示的每一�
 ./devcman -m l2-restrict --start_cpu 84 --end_cpu 85 --d-mask 0xxxx --i-mask 0xxxx
 ```
 
-在上述命令示例中，0xxxx为具体的L2 I/D分离配置，请参见[设置对应CPU核的L2 I/D配置](./user_guide.md)。
+在上述命令示例中，0xxxx为具体的L2 I/D分离配置，请参见[设置对应CPU核的L2 I/D配置](./user_guide.md#设置对应cpu核的l2-id配置)。
