@@ -77,7 +77,7 @@ cpumask为一个掩码值，其格式为16进制，其二进制表示的每一�
 - 主进程绑核命令（例如将主进程绑定在CPU82、83），若推理服务在容器中执行，则以下命令在容器内执行，否则在物理机上执行。
 
     ```bash
-    for THREAD_ID in ${ THREADS[@]}
+    for THREAD_ID in ${THREADS[@]}
     do
         taskset -acp 82-83 ${THREAD_ID}
     done
@@ -97,7 +97,7 @@ cpumask为一个掩码值，其格式为16进制，其二进制表示的每一�
 
 对不同进程/线程采用不同的L2 I/D分离调优策略。
 
-以上述步骤中举例绑核方案为例，在物理机上对CPU81-85进行L2 I/D分离配置。
+以上述步骤中举例绑核方案为例，在物理机上对CPU80-85进行L2 I/D分离配置。
 
 ```bash
 ./devcman -m l2-restrict --start_cpu 80 --end_cpu 81 --d-mask 0xxxx --i-mask 0xxxx

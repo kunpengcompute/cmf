@@ -24,11 +24,7 @@
 |Power Policy|Performance|Advanced -> Power And Performance Configuration -> Power Policy -> Performance|
 |LPI|Disabled|Advanced -> Power And Performance Configuration -> CPU PM Control -> LPI -> Disabled|
 
-## 编译CMF
-
-用户获取CMF源码，然后按照本章节提供的步骤对CMF进行编译安装。
-
-**获取源码<a name="section6268501198"></a>**
+## 获取源码
 
 请使用以下命令获取CMF相应源码。
 
@@ -36,7 +32,9 @@
 git clone --branch v1.0.0 --depth 1 https://gitcode.com/boostkit/cmf.git
 ```
 
-**编译步骤<a name="section81851121518"></a>**
+## 编译步骤
+
+请您在使用yum命令安装前将当前用户切换到“root”用户。
 
 1. 安装编译工具。
 
@@ -67,13 +65,13 @@ git clone --branch v1.0.0 --depth 1 https://gitcode.com/boostkit/cmf.git
 
 3. 编译驱动文件。
 
-    1. 进入CMF源码路径后创建“build“文件夹。
+    1. 进入CMF源码路径后创建“build”文件夹。
 
         ```bash
         mkdir build
         ```
 
-    2. 进入创建的“build“文件夹。
+    2. 进入创建的“build”文件夹。
 
         ```bash
         cd build
@@ -97,9 +95,9 @@ git clone --branch v1.0.0 --depth 1 https://gitcode.com/boostkit/cmf.git
         make -j
         ```
 
-        编译生成的驱动文件cman.ko在CMF根目录下的“drv“文件夹内，命令行工具devcman位于“build/uapi“文件夹内。
+        编译生成的驱动文件cman.ko在CMF根目录下的“drv”文件夹内，命令行工具devcman位于“build/uapi”文件夹内。
 
-**驱动使用说明<a name="section895919131533"></a>**
+## 驱动使用说明
 
 - 查看驱动是否加载。
 
@@ -114,7 +112,7 @@ git clone --branch v1.0.0 --depth 1 https://gitcode.com/boostkit/cmf.git
     若未加载驱动，则无回显信息。
 
 - 驱动加载命令。
-    1. 进入cman.ko所在的目录“drv“。
+    1. 进入cman.ko所在的目录“drv”。
 
         ```bash
         cd drv
