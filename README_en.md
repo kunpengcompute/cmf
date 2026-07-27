@@ -6,7 +6,7 @@ This document explains the concept and architecture of the Cache Management Fram
 
 CMF is developed based on the Kunpeng hardware platform. It consists of a kernel-space driver and a command line tool. The kernel-space driver interacts with the command line tool through ioctl. The command line tool parses user command line parameters and sends the parsed parameters to the kernel-space driver through the user-space API. Then, the driver verifies the validity of the parameters. After the parameters pass the validity check, the hardware access module queries and sets hardware registers.
 
-CMF modifies hardware registers to control the allocation of system resources such as the L2 cache and L3 cache.
+CMF modifies hardware registers to control the allocation of system resources such as the L2 cache.
 
 **Architecture<a name="section85577394572"></a>**
 
@@ -56,7 +56,6 @@ cmf/
 ├── LICENSE                    # Open-source license file
 ├── CC-BY                      # Open-source document license file
 └── README_en.md                  # Project description
-
 ```
 
 ## Release Notes
@@ -65,12 +64,12 @@ The CMF release notes include the CMF version and the corresponding hardware and
 
 ## Documents
 
-|  Resource Type|  Resource Name  |Resource Description|
-| ------------ | ------------ |------------ |
-|  Document| [Release Notes](./docs/en/release_notes.md)| Provides basic information and feature updates of each CMF version.|
-|  Document| [Installation Guide](./docs/en/installation_guide.md)| Describes how to compile and install CMF.|
-|  Document| [User Guide](./docs/en/user_guide.md)| Provides a quick start guide for CMF.|
-|  Document| [Best Practices](./docs/en/best_practices.md)| Provides best practices of using CMF.|
+|  Resource Name  |Resource Description|
+| ------------ |------------ |
+| [Release Notes](./docs/en/release_notes.md)| Provides basic information and feature updates of each CMF version.|
+| [Installation Guide](./docs/en/installation_guide.md)| Describes how to compile and install CMF.|
+| [User Guide](./docs/en/user_guide.md)| Provides a quick start guide for CMF.|
+| [Best Practices](./docs/en/best_practices.md)| Provides best practices of using CMF.|
 
 ## Environment Requirements
 

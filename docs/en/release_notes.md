@@ -50,7 +50,7 @@ For details, see [User Guide](./user_guide.md).
 
 CMF is developed based on the Kunpeng hardware platform. It consists of a kernel-space driver and a command line tool. The kernel-space driver interacts with the command line tool through ioctl. The command line tool parses user command line parameters and sends the parsed parameters to the kernel-space driver through the user-space API. Then, the driver verifies the validity of the parameters. After the parameters pass the validity check, the hardware access module queries and sets hardware registers.
 
-CMF modifies hardware registers to control the allocation of system resources such as the L2 cache and L3 cache.
+CMF modifies hardware registers to control the allocation of system resources such as the L2 cache.
 
 ### Resolved Issues
 
@@ -64,12 +64,12 @@ None
 
 ### V25.3.0 Documentation
 
-|  Resource Type|  Resource Name  |Resource Description|
+|  Resource Name  |Resource Description| Delivery Method |
 | ------------ | ------------ |------------ |
-|  Document| Release Notes| Provides basic information and feature updates of each CMF version.|
-|  Document| Installation Guide| Describes how to compile and install CMF.|
-|  Document| User Guide| Provides a quick start guide for CMF.|
-|  Document| Best Practices| Provides best practices of using CMF.|
+| Release Notes| Provides basic information and feature updates of each CMF version.| Open-source repository |
+| Installation Guide| Describes how to compile and install CMF. |Open-source repository |
+| User Guide| Provides a quick start guide for CMF. |Open-source repository |
+| Best Practices| Provides best practices of using CMF. |Open-source repository |
 
 ### Obtaining Documentation
 
