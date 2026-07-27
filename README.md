@@ -72,7 +72,6 @@ cmf/
 | 资源名称 | 资源简介 |
 | ---- |----- |
 | [版本说明书](./docs/zh/release_notes.md) | 提供CMF每个发布版本的基础信息和特性更新信息。 |
-| [项目介绍](./docs/zh/introduction.md) | 提供CMF的概念和架构。 |
 | [安装指南](./docs/zh/installation_guide.md) | 提供CMF编译安装方法指导。 |
 | [用户指南](./docs/zh/user_guide.md) | 提供CMF快速入门指导。 |
 | [最佳实践](./docs/zh/best_practices.md) | 提供CMF使用实践案例。 |
