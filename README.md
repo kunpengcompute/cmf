@@ -9,7 +9,7 @@ CMF（Cache Manage Framework）是基于鲲鹏硬件平台开发的缓存控制�
 - 内核态驱动与命令行工具通过ioctl进行交互。
 - 命令行工具解析用户命令行参数，通过用户态API将解析后命令发送给驱动API，驱动获取用户态参数后解析参数合法性，通过合法性校验后由硬件访问模块完成对硬件寄存器的查询与设置。
 
-CMF通过变更硬件寄存器的值影响系统中L2 Cache（二级缓存）、L3 Cache（三级缓存）等资源的分配。
+CMF通过变更硬件寄存器的值影响系统中L2 Cache（二级缓存）等资源的分配。
 
 ### 架构图
 
@@ -72,7 +72,6 @@ cmf/
 | 资源名称 | 资源简介 |
 | ---- |----- |
 | [版本说明书](./docs/zh/release_notes.md) | 提供CMF每个发布版本的基础信息和特性更新信息。 |
-| [项目介绍](./docs/zh/introduction.md) | 提供CMF的概念和架构。 |
 | [安装指南](./docs/zh/installation_guide.md) | 提供CMF编译安装方法指导。 |
 | [用户指南](./docs/zh/user_guide.md) | 提供CMF快速入门指导。 |
 | [最佳实践](./docs/zh/best_practices.md) | 提供CMF使用实践案例。 |
