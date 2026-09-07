@@ -100,12 +100,12 @@ static noinline s32 cman_drv_l2_check_set_masks(u64 l2_partition_dmask, u64 l2_p
         pr_err("L2 cache way instruction mask is out of boundaries\n");
         return EINVAL;
     }
-    if (hweight32(l2_partition_dmask & hisi_hw_caps.l2.max_mask) > L2_NUM_ALLOWED_CWS(hisi_hw_caps.l2.cws_num)) {
+    if (hweight64(l2_partition_dmask & hisi_hw_caps.l2.max_mask) > L2_NUM_ALLOWED_CWS(hisi_hw_caps.l2.cws_num)) {
         pr_err("L2 Data mask - masking more than %llu ways may cause L2 Cache and CPU hang\n",
                L2_NUM_ALLOWED_CWS(hisi_hw_caps.l2.cws_num));
         return EPERM;
     }
-    if (hweight32(l2_partition_imask & hisi_hw_caps.l2.max_mask) > L2_NUM_ALLOWED_CWS(hisi_hw_caps.l2.cws_num)) {
+    if (hweight64(l2_partition_imask & hisi_hw_caps.l2.max_mask) > L2_NUM_ALLOWED_CWS(hisi_hw_caps.l2.cws_num)) {
         pr_err("L2 Instruction mask - masking more than %llu ways may cause L2 Cache and CPU hang\n",
                L2_NUM_ALLOWED_CWS(hisi_hw_caps.l2.cws_num));
         return EPERM;

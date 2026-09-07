@@ -2,17 +2,17 @@
 
 /**
  * Copyright (C) 2025 Huawei Technologies Co., Ltd.
- * 
+ *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Public License along
  * with this program; if not, see <https://www.gnu.org/licenses/>.
  *
@@ -31,22 +31,23 @@ MODULE_LICENSE("GPL");
  * Definitions for CPU part IDs of newest LinxiCores
  * Note: these may be added to newer kernels (see arm64/include/asm/cputype.h)
  */
-#define HISI_CPU_PART_LC9100	0xD02
-#define HISI_CPU_PART_LC9200	0xD03
+#define HISI_CPU_PART_LC9100 0xD02
+#define HISI_CPU_PART_LC9200 0xD03
 
+#define L2_PARTITION_MAX_CWS 32
 
 /** @struct hw_capabilities
  *  @brief  Struct containing hardware capabilities.
  */
 typedef struct hw_capabilities {
-	u64 cpu_part;
-	struct {
-		u64 cws_num;
-		u64 max_mask;
-		s64 restrict_granularity;
-		u64 capacity;
-		u64 cacheline_sz;
-	} l2;
+    u64 cpu_part;
+    struct {
+        u64 cws_num;
+        u64 max_mask;
+        s64 restrict_granularity;
+        u64 capacity;
+        u64 cacheline_sz;
+    } l2;
 } hisi_hw_caps_t;
 
 extern hisi_hw_caps_t hisi_hw_caps;
