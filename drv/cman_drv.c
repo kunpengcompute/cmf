@@ -7,12 +7,12 @@
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Public License along
  * with this program; if not, see <https://www.gnu.org/licenses/>.
  *
@@ -44,10 +44,10 @@
 /**
  * L2 I/D partition related definitions
  */
-#define L2_NUM_ALLOWED_CWS(cws)							(cws - 2)
-#define L2_PART_GET_MASK_FROM_REGVAL(val, shift, mask)	((val >> shift) & mask)
+#define L2_NUM_ALLOWED_CWS(cws) (cws - 2)
+#define L2_PART_GET_MASK_FROM_REGVAL(val, shift, mask) ((val >> shift) & mask)
 
-#define REG_CLEAN						0
+#define REG_CLEAN 0
 
 /** @struct cman_dev
  *  @brief  Struct containing Cache management Framework control device information.
@@ -57,8 +57,8 @@
  *  Member 'cdev' contains kernel’s internal structure that represents char devices.
  */
 struct cman_dev {
-	dev_t dev_num;
-	struct cdev cdev;
+    dev_t dev_num;
+    struct cdev cdev;
 };
 
 struct cman_dev local;
@@ -90,29 +90,28 @@ struct mutex cman_lock;
  *                            EINVAL in case provided mask is out of boundaries (exceeds maximum value).
  *                            EPERM  in case provided mask cuts off more instructions or data than allowed by HW.
  */
-static noinline s32
-cman_drv_l2_check_set_masks(u64 l2_partition_dmask, u64 l2_partition_imask)
+static noinline s32 cman_drv_l2_check_set_masks(u64 l2_partition_dmask, u64 l2_partition_imask)
 {
-	if (l2_partition_dmask > hisi_hw_caps.l2.max_mask) {
-		pr_err("L2 cache way data mask is out of boundaries\n");
-		return EINVAL;
-	}
-	if (l2_partition_imask > hisi_hw_caps.l2.max_mask) {
-		pr_err("L2 cache way instruction mask is out of boundaries\n");
-		return EINVAL;
-	}
-	if (hweight32(l2_partition_dmask & hisi_hw_caps.l2.max_mask) > L2_NUM_ALLOWED_CWS(hisi_hw_caps.l2.cws_num)) {
-		pr_err("L2 Data mask - masking more than %llu ways may cause L2 Cache and CPU hang\n",
-			L2_NUM_ALLOWED_CWS(hisi_hw_caps.l2.cws_num));
-		return EPERM;
-	}
-	if (hweight32(l2_partition_imask & hisi_hw_caps.l2.max_mask) > L2_NUM_ALLOWED_CWS(hisi_hw_caps.l2.cws_num)) {
-		pr_err("L2 Instruction mask - masking more than %llu ways may cause L2 Cache and CPU hang\n",
-			L2_NUM_ALLOWED_CWS(hisi_hw_caps.l2.cws_num));
-		return EPERM;
-	}
+    if (l2_partition_dmask > hisi_hw_caps.l2.max_mask) {
+        pr_err("L2 cache way data mask is out of boundaries\n");
+        return EINVAL;
+    }
+    if (l2_partition_imask > hisi_hw_caps.l2.max_mask) {
+        pr_err("L2 cache way instruction mask is out of boundaries\n");
+        return EINVAL;
+    }
+    if (hweight32(l2_partition_dmask & hisi_hw_caps.l2.max_mask) > L2_NUM_ALLOWED_CWS(hisi_hw_caps.l2.cws_num)) {
+        pr_err("L2 Data mask - masking more than %llu ways may cause L2 Cache and CPU hang\n",
+               L2_NUM_ALLOWED_CWS(hisi_hw_caps.l2.cws_num));
+        return EPERM;
+    }
+    if (hweight32(l2_partition_imask & hisi_hw_caps.l2.max_mask) > L2_NUM_ALLOWED_CWS(hisi_hw_caps.l2.cws_num)) {
+        pr_err("L2 Instruction mask - masking more than %llu ways may cause L2 Cache and CPU hang\n",
+               L2_NUM_ALLOWED_CWS(hisi_hw_caps.l2.cws_num));
+        return EPERM;
+    }
 
-	return 0;
+    return 0;
 }
 
 /**
@@ -122,11 +121,12 @@ cman_drv_l2_check_set_masks(u64 l2_partition_dmask, u64 l2_partition_imask)
  * @param  l2_partition_dmask  Pointer to a variable to store mask for data requests.
  * @param  l2_partition_imask  Pointer to a variable to store mask for instructions.
  */
-static noinline void
-cman_drv_l2_partition_get_masks_from_regval(u64 l2_partition_regval, u64 *l2_partition_dmask, u64 *l2_partition_imask)
+static noinline void cman_drv_l2_partition_get_masks_from_regval(u64 l2_partition_regval, u64 *l2_partition_dmask,
+                                                                 u64 *l2_partition_imask)
 {
-	*l2_partition_dmask = L2_PART_GET_MASK_FROM_REGVAL(l2_partition_regval, 0, hisi_hw_caps.l2.max_mask);
-	*l2_partition_imask = L2_PART_GET_MASK_FROM_REGVAL(l2_partition_regval, hisi_hw_caps.l2.cws_num, hisi_hw_caps.l2.max_mask);
+    *l2_partition_dmask = L2_PART_GET_MASK_FROM_REGVAL(l2_partition_regval, 0, hisi_hw_caps.l2.max_mask);
+    *l2_partition_imask =
+        L2_PART_GET_MASK_FROM_REGVAL(l2_partition_regval, hisi_hw_caps.l2.cws_num, hisi_hw_caps.l2.max_mask);
 }
 
 /**
@@ -136,10 +136,10 @@ cman_drv_l2_partition_get_masks_from_regval(u64 l2_partition_regval, u64 *l2_par
  * @param  l2_partition_imask  Mask for instructions.
  * @return                     Value to be written to L2 partition register.
  */
-static noinline u64
-cman_drv_l2_part_construct_regval(u64 l2_partition_dmask, u64 l2_partition_imask)
+static noinline u64 cman_drv_l2_part_construct_regval(u64 l2_partition_dmask, u64 l2_partition_imask)
 {
-	return ((l2_partition_imask & hisi_hw_caps.l2.max_mask) << hisi_hw_caps.l2.cws_num) | (l2_partition_dmask & hisi_hw_caps.l2.max_mask);
+    return ((l2_partition_imask & hisi_hw_caps.l2.max_mask) << hisi_hw_caps.l2.cws_num) |
+           (l2_partition_dmask & hisi_hw_caps.l2.max_mask);
 }
 
 /**
@@ -152,39 +152,43 @@ cman_drv_l2_part_construct_regval(u64 l2_partition_dmask, u64 l2_partition_imask
  *             EINVAL        Some of input parameters is incorrect.
  *             ECANCELED     CPU is not online.
  */
-static noinline s64
-cman_drv_l2_partition_get(struct l2_partition_ioctl_args __user *arg)
+static noinline s64 cman_drv_l2_partition_get(struct l2_partition_ioctl_args __user *arg)
 {
-	struct l2_partition_ioctl_args args;
-	u64 l2_partition_regval = 0;
+    struct l2_partition_ioctl_args args;
+    u64 l2_partition_regval = 0;
+    s32 ret;
 
-	if (copy_from_user(&args, arg, sizeof(struct l2_partition_ioctl_args))) {
-		pr_err("Failed to copy data from userspace\n");
-		return EBADE;
-	}
+    if (copy_from_user(&args, arg, sizeof(struct l2_partition_ioctl_args))) {
+        pr_err("Failed to copy data from userspace\n");
+        return EBADE;
+    }
 
-	if (args.cpu < 0 || args.cpu >= nr_cpu_ids) {
-		pr_err("cpu id %d is out of boundaries\n", args.cpu);
-		return EINVAL;
-	}
+    if (args.cpu < 0 || args.cpu >= nr_cpu_ids) {
+        pr_err("cpu id %d is out of boundaries\n", args.cpu);
+        return EINVAL;
+    }
 
-	if (!cman_drv_is_cpu_online(args.cpu))
-		return ECANCELED;
+    if (!cman_drv_is_cpu_online(args.cpu))
+        return ECANCELED;
 
-	set_cpus_allowed_ptr(current, cpumask_of(args.cpu));
-	l2_partition_regval = cman_drv_l2_partition_reg_read();
-	cman_drv_l2_partition_get_masks_from_regval(l2_partition_regval, &args.l2_partition_dmask, &args.l2_partition_imask);
-	pr_debug("L2 Partition read: cpu id: %d, D-mask: 0x%llx, L2 I-mask: 0x%llx\n",
-		args.cpu,
-		args.l2_partition_dmask,
-		args.l2_partition_imask);
+    ret = set_cpus_allowed_ptr(current, cpumask_of(args.cpu));
+    if (ret != 0) {
+        pr_err("Could not run L2 partition read on CPU: %d\n", args.cpu);
+        return ret;
+    }
 
-	if (copy_to_user(arg, &args, sizeof(struct l2_partition_ioctl_args))) {
-		pr_err("Failed to copy data to userspace\n");
-		return EBADE;
-	}
+    l2_partition_regval = cman_drv_l2_partition_reg_read();
+    cman_drv_l2_partition_get_masks_from_regval(l2_partition_regval, &args.l2_partition_dmask,
+                                                &args.l2_partition_imask);
+    pr_debug("L2 Partition read: cpu id: %d, D-mask: 0x%llx, L2 I-mask: 0x%llx\n", args.cpu, args.l2_partition_dmask,
+             args.l2_partition_imask);
 
-	return 0;
+    if (copy_to_user(arg, &args, sizeof(struct l2_partition_ioctl_args))) {
+        pr_err("Failed to copy data to userspace\n");
+        return EBADE;
+    }
+
+    return 0;
 }
 
 /**
@@ -196,19 +200,25 @@ cman_drv_l2_partition_get(struct l2_partition_ioctl_args __user *arg)
  *            ECANCELED  CPU is not online.
  *            EIO        Error during write to one of HW registers.
  */
-static noinline s64
-cman_drv_l2_partition_set_cpu(s32 cpu, u64 val)
+static noinline s64 cman_drv_l2_partition_set_cpu(s32 cpu, u64 val)
 {
-	if (!cman_drv_is_cpu_online(cpu))
-		return ECANCELED;
+    s32 ret;
 
-	set_cpus_allowed_ptr(current, cpumask_of(cpu));
-	if (!cman_drv_l2_partition_reg_write(val)) {
-		pr_err("Could not write to L2 I/D partition register for CPU: %d\n", cpu);
-		return EIO;
-	}
+    if (!cman_drv_is_cpu_online(cpu))
+        return ECANCELED;
 
-	return 0;
+    ret = set_cpus_allowed_ptr(current, cpumask_of(cpu));
+    if (ret != 0) {
+        pr_err("Could not run L2 partition write on CPU: %d\n", cpu);
+        return ret;
+    }
+
+    if (!cman_drv_l2_partition_reg_write(val)) {
+        pr_err("Could not write to L2 I/D partition register for CPU: %d\n", cpu);
+        return EIO;
+    }
+
+    return 0;
 }
 
 /**
@@ -223,38 +233,35 @@ cman_drv_l2_partition_set_cpu(s32 cpu, u64 val)
  *             EIO           Error during write to one of HW registers.
  *             ECANCELED     CPU is not online.
  */
-static noinline s64
-cman_drv_l2_partition_set(struct l2_partition_ioctl_args __user *arg)
+static noinline s64 cman_drv_l2_partition_set(struct l2_partition_ioctl_args __user *arg)
 {
-	struct l2_partition_ioctl_args args;
-	u64 l2_partition_regval = 0;
-	s64 ret = -1;
+    struct l2_partition_ioctl_args args;
+    u64 l2_partition_regval = 0;
+    s64 ret = -1;
 
-	if (copy_from_user(&args, arg, sizeof(struct l2_partition_ioctl_args))) {
-		pr_err("Failed to copy data from userspace\n");
-		return EBADE;
-	}
+    if (copy_from_user(&args, arg, sizeof(struct l2_partition_ioctl_args))) {
+        pr_err("Failed to copy data from userspace\n");
+        return EBADE;
+    }
 
-	ret = cman_drv_l2_check_set_masks(args.l2_partition_dmask, args.l2_partition_imask);
-	if (ret != 0) {
-		return ret;
-	}
-	l2_partition_regval = cman_drv_l2_part_construct_regval(args.l2_partition_dmask, args.l2_partition_imask);
+    ret = cman_drv_l2_check_set_masks(args.l2_partition_dmask, args.l2_partition_imask);
+    if (ret != 0) {
+        return ret;
+    }
+    l2_partition_regval = cman_drv_l2_part_construct_regval(args.l2_partition_dmask, args.l2_partition_imask);
 
-	if (args.cpu < 0 || args.cpu >= nr_cpu_ids) {
-		pr_err("cpu id %d is out of boundaries\n", args.cpu);
-		return EINVAL;
-	} else {
-		ret = cman_drv_l2_partition_set_cpu(args.cpu, l2_partition_regval);
-		if (ret != 0)
-			return ret;
-		pr_debug("L2 Partition write success: cpu id: %d, D-mask: 0x%llx, I-mask: 0x%llx\n",
-			args.cpu,
-			args.l2_partition_dmask,
-			args.l2_partition_imask);
-	}
+    if (args.cpu < 0 || args.cpu >= nr_cpu_ids) {
+        pr_err("cpu id %d is out of boundaries\n", args.cpu);
+        return EINVAL;
+    } else {
+        ret = cman_drv_l2_partition_set_cpu(args.cpu, l2_partition_regval);
+        if (ret != 0)
+            return ret;
+        pr_debug("L2 Partition write success: cpu id: %d, D-mask: 0x%llx, I-mask: 0x%llx\n", args.cpu,
+                 args.l2_partition_dmask, args.l2_partition_imask);
+    }
 
-	return 0;
+    return 0;
 }
 
 /**
@@ -265,17 +272,16 @@ cman_drv_l2_partition_set(struct l2_partition_ioctl_args __user *arg)
  *             EBADE Wrong kernel-space address (fail to copy data between user- and
  *             kernel spaces, etc.).
  */
-static noinline s64
-cman_drv_version(s32 __user *arg)
+static noinline s64 cman_drv_version(s32 __user *arg)
 {
-	s32 args = CMAN_DRV_VER;
+    s32 args = CMAN_DRV_VER;
 
-	if (copy_to_user(arg, &args, sizeof(args))) {
-		pr_err("Failed to copy data to userspace\n");
-		return EBADE;
-	}
+    if (copy_to_user(arg, &args, sizeof(args))) {
+        pr_err("Failed to copy data to userspace\n");
+        return EBADE;
+    }
 
-	return 0;
+    return 0;
 }
 
 /**
@@ -286,19 +292,17 @@ cman_drv_version(s32 __user *arg)
  *             EBADE Wrong kernel-space address (fail to copy data between user- and
  *             kernel spaces, etc.).
  */
-static noinline s64
-cman_drv_get_hw_info(struct hw_info_ioctl_args __user *arg)
+static noinline s64 cman_drv_get_hw_info(struct hw_info_ioctl_args __user *arg)
 {
-	struct hw_info_ioctl_args args = {
-		.l2_segment_size      = hisi_hw_caps.l2.restrict_granularity,
-		.l2_capacity          = hisi_hw_caps.l2.capacity };
+    struct hw_info_ioctl_args args = {.l2_segment_size = hisi_hw_caps.l2.restrict_granularity,
+                                      .l2_capacity = hisi_hw_caps.l2.capacity};
 
-	if (copy_to_user(arg, &args, sizeof(struct hw_info_ioctl_args))) {
-		pr_err("Failed to copy data to userspace\n");
-		return EBADE;
-	}
+    if (copy_to_user(arg, &args, sizeof(struct hw_info_ioctl_args))) {
+        pr_err("Failed to copy data to userspace\n");
+        return EBADE;
+    }
 
-	return 0;
+    return 0;
 }
 
 /**
@@ -309,19 +313,25 @@ cman_drv_get_hw_info(struct hw_info_ioctl_args __user *arg)
  *              ECANCELED  CPU is not online.
  *              EIO        Error during write to one of HW registers.
  */
-static noinline s64
-cman_drv_reset_l2_partition_cpu(s32 cpu)
+static noinline s64 cman_drv_reset_l2_partition_cpu(s32 cpu)
 {
-	if (!cman_drv_is_cpu_online(cpu))
-		return ECANCELED;
+    s32 ret;
 
-	set_cpus_allowed_ptr(current, cpumask_of(cpu));
-	if (!cman_drv_l2_partition_reg_write(REG_CLEAN)) {
-		pr_err("L2 I/D partition configuration reset failed for CPU: %d\n", cpu);
-		return EIO;
-	}
+    if (!cman_drv_is_cpu_online(cpu))
+        return ECANCELED;
 
-	return 0;
+    ret = set_cpus_allowed_ptr(current, cpumask_of(cpu));
+    if (ret != 0) {
+        pr_err("Could not run L2 partition reset on CPU: %d\n", cpu);
+        return ret;
+    }
+
+    if (!cman_drv_l2_partition_reg_write(REG_CLEAN)) {
+        pr_err("L2 I/D partition configuration reset failed for CPU: %d\n", cpu);
+        return EIO;
+    }
+
+    return 0;
 }
 
 /**
@@ -334,28 +344,27 @@ cman_drv_reset_l2_partition_cpu(s32 cpu)
  *              ECANCELED     CPU is not online.
  *              EIO           Error during write to one of HW registers.
  */
-static noinline s64
-cman_drv_reset_l2_partition(s32 __user *arg)
+static noinline s64 cman_drv_reset_l2_partition(s32 __user *arg)
 {
-	s32 cpu = -1;
-	s64 ret = -1;
+    s32 cpu = -1;
+    s64 ret = -1;
 
-	if (copy_from_user(&cpu, arg, sizeof(s32))) {
-		pr_err("Failed to copy userspace data\n");
-		return EBADE;
-	}
+    if (copy_from_user(&cpu, arg, sizeof(s32))) {
+        pr_err("Failed to copy userspace data\n");
+        return EBADE;
+    }
 
-	if (cpu < 0 || cpu >= nr_cpu_ids) {
-		pr_err("cpu id %d is out of boundaries\n", cpu);
-		return EINVAL;
-	} else {
-		ret = cman_drv_reset_l2_partition_cpu(cpu);
-		if (ret != 0)
-			return ret;
-		pr_debug("L2 I/D partition reset successful for CPU %d\n", cpu);
-	}
+    if (cpu < 0 || cpu >= nr_cpu_ids) {
+        pr_err("cpu id %d is out of boundaries\n", cpu);
+        return EINVAL;
+    } else {
+        ret = cman_drv_reset_l2_partition_cpu(cpu);
+        if (ret != 0)
+            return ret;
+        pr_debug("L2 I/D partition reset successful for CPU %d\n", cpu);
+    }
 
-	return 0;
+    return 0;
 }
 
 /**
@@ -376,25 +385,18 @@ cman_drv_reset_l2_partition(s32 __user *arg)
  *              ECANCELED     CPU is not online.
  *              ENOTTY        Unknown ioctl request.
  */
-static noinline s64
-cman_drv_ioctl_unsafe(u32 cmd, unsigned long arg)
+static noinline s64 cman_drv_ioctl_unsafe(u32 cmd, unsigned long arg)
 {
-	void __user *uarg = (void __user *)arg;
+    void __user *uarg = (void __user *)arg;
 
-	switch (cmd) {
-	case CMAN_L2_PART_GET:
-		return cman_drv_l2_partition_get((struct l2_partition_ioctl_args __user *)uarg);
-	case CMAN_L2_PART_SET:
-		return cman_drv_l2_partition_set((struct l2_partition_ioctl_args __user *)uarg);
-	case CMAN_VERSION:
-		return cman_drv_version((s32 __user *)uarg);
-	case CMAN_HW_INFO:
-		return cman_drv_get_hw_info((struct hw_info_ioctl_args __user *)uarg);
-	case CMAN_RESET_L2_PART:
-		return cman_drv_reset_l2_partition((s32 __user *)uarg);
-	default:
-		return ENOTTY;
-	}
+    switch (cmd) {
+        case CMAN_L2_PART_GET: return cman_drv_l2_partition_get((struct l2_partition_ioctl_args __user *)uarg);
+        case CMAN_L2_PART_SET: return cman_drv_l2_partition_set((struct l2_partition_ioctl_args __user *)uarg);
+        case CMAN_VERSION: return cman_drv_version((s32 __user *)uarg);
+        case CMAN_HW_INFO: return cman_drv_get_hw_info((struct hw_info_ioctl_args __user *)uarg);
+        case CMAN_RESET_L2_PART: return cman_drv_reset_l2_partition((s32 __user *)uarg);
+        default: return ENOTTY;
+    }
 }
 
 /**
@@ -415,16 +417,15 @@ cman_drv_ioctl_unsafe(u32 cmd, unsigned long arg)
  *              ECANCELED     CPU is not online.
  *              ENOTTY        Unknown ioctl request.
  */
-static noinline long
-cman_drv_unlocked_ioctl(struct file *filp, u32 cmd, unsigned long arg)
+static noinline long cman_drv_unlocked_ioctl(struct file *filp, u32 cmd, unsigned long arg)
 {
-	s64 ret = -1;
+    s64 ret = -1;
 
-	mutex_lock(&cman_lock);
-	ret = cman_drv_ioctl_unsafe(cmd, arg);
-	mutex_unlock(&cman_lock);
+    mutex_lock(&cman_lock);
+    ret = cman_drv_ioctl_unsafe(cmd, arg);
+    mutex_unlock(&cman_lock);
 
-	return ret;
+    return ret;
 }
 
 /**
@@ -437,29 +438,28 @@ cman_drv_unlocked_ioctl(struct file *filp, u32 cmd, unsigned long arg)
  *               -EBUSY in case device is already opened by another process.
  *               -EMFILE in case too many file descriptors are opened for the device.
  */
-static s32
-cman_drv_open(struct inode *inode, struct file *filp)
+static s32 cman_drv_open(struct inode *inode, struct file *filp)
 {
-	s32 ret = 0;
+    s32 ret = 0;
 
-	mutex_lock(&cman_lock);
-	if (opens_num) {
-		if (current->pid != process_id) {
-			ret = -EBUSY;
-			goto fini;
-		}
-		if (opens_num == U32_MAX) {
-			ret = -EMFILE;
-			goto fini;
-		}
-	} else {
-		process_id = current->pid;
-	}
-	opens_num++;
+    mutex_lock(&cman_lock);
+    if (opens_num) {
+        if (current->pid != process_id) {
+            ret = -EBUSY;
+            goto fini;
+        }
+        if (opens_num == U32_MAX) {
+            ret = -EMFILE;
+            goto fini;
+        }
+    } else {
+        process_id = current->pid;
+    }
+    opens_num++;
 fini:
-	mutex_unlock(&cman_lock);
+    mutex_unlock(&cman_lock);
 
-	return ret;
+    return ret;
 }
 
 /**
@@ -469,27 +469,26 @@ fini:
  * @param  filp  File pointer to the file that was passed by the application.
  * @return       0 - always.
  */
-static s32
-cman_drv_close(struct inode *inode, struct file *filp)
+static s32 cman_drv_close(struct inode *inode, struct file *filp)
 {
-	mutex_lock(&cman_lock);
-	if (!inode || !filp) {
-		pr_err("file_close: invalid parameters\n");
-		goto error_end;
-	}
-	if (opens_num > 0) {
-		opens_num--;
-		goto fini;
-	} else {
-		pr_err("file_close: opens_num underflow\n");
-		goto error_end;
-	}
+    mutex_lock(&cman_lock);
+    if (!inode || !filp) {
+        pr_err("file_close: invalid parameters\n");
+        goto error_end;
+    }
+    if (opens_num > 0) {
+        opens_num--;
+        goto fini;
+    } else {
+        pr_err("file_close: opens_num underflow\n");
+        goto error_end;
+    }
 error_end:
-	mutex_unlock(&cman_lock);
-	return -EINVAL;
+    mutex_unlock(&cman_lock);
+    return -EINVAL;
 fini:
-	mutex_unlock(&cman_lock);
-	return 0;
+    mutex_unlock(&cman_lock);
+    return 0;
 }
 
 /**
@@ -498,10 +497,10 @@ fini:
  * that implements a specific operation (open, release, unlocked_ioctl).
  */
 static const struct file_operations fops = {
-	.owner = THIS_MODULE,
-	.open = cman_drv_open,
-	.release = cman_drv_close,
-	.unlocked_ioctl = cman_drv_unlocked_ioctl,
+    .owner = THIS_MODULE,
+    .open = cman_drv_open,
+    .release = cman_drv_close,
+    .unlocked_ioctl = cman_drv_unlocked_ioctl,
 };
 
 /**
@@ -513,19 +512,17 @@ static const struct file_operations fops = {
  *             -ENOMEM in case of failure (no space was available).
  */
 #if LINUX_VERSION_CODE < KERNEL_VERSION(6, 3, 0)
-static int
-cman_drv_dev_uevent(struct device *dev, struct kobj_uevent_env *env)
+static int cman_drv_dev_uevent(struct device *dev, struct kobj_uevent_env *env)
 #else
-static int
-cman_drv_dev_uevent(const struct device *dev, struct kobj_uevent_env *env)
+static int cman_drv_dev_uevent(const struct device *dev, struct kobj_uevent_env *env)
 #endif
 {
-	int ret = -1;
+    int ret = -1;
 
-	ret = add_uevent_var(env, "DEVMODE=%#o", 0666);
-	if (ret != 0)
-		pr_err("Failed to set the permissions for device\n");
-	return ret;
+    ret = add_uevent_var(env, "DEVMODE=%#o", 0666);
+    if (ret != 0)
+        pr_err("Failed to set the permissions for device\n");
+    return ret;
 }
 
 /**
@@ -538,73 +535,73 @@ cman_drv_dev_uevent(const struct device *dev, struct kobj_uevent_env *env)
 static s32 __init cman_drv_init(void)
 {
 #ifdef CONFIG_ARCH_HISI
-	s32 result;
+    s32 result;
 
-	dev = &local;
+    dev = &local;
 
-	result = alloc_chrdev_region(&dev->dev_num, 0, DEVICE_COUNT, "cman_dev");
-	if (result < 0) {
-		pr_err("Cannot allocate major number for device\n");
-		goto fail_alloc_chrdev_region;
-	}
+    result = alloc_chrdev_region(&dev->dev_num, 0, DEVICE_COUNT, "cman_dev");
+    if (result < 0) {
+        pr_err("Cannot allocate major number for device\n");
+        goto fail_alloc_chrdev_region;
+    }
 
-	cdev_init(&dev->cdev, &fops);
-	dev->cdev.owner = THIS_MODULE;
+    cdev_init(&dev->cdev, &fops);
+    dev->cdev.owner = THIS_MODULE;
 
-	result = cdev_add(&dev->cdev, dev->dev_num, 1);
-	if (result < 0) {
-		pr_err("Cannot add major number for device\n");
-		goto fail_add_cdev;
-	}
+    result = cdev_add(&dev->cdev, dev->dev_num, 1);
+    if (result < 0) {
+        pr_err("Cannot add major number for device\n");
+        goto fail_add_cdev;
+    }
 
-	/**
-	 * Creating struct class
-	 */
+    /**
+     * Creating struct class
+     */
 #if LINUX_VERSION_CODE < KERNEL_VERSION(6, 4, 0)
-	dev_class = class_create(THIS_MODULE, "cman_drv_class");
+    dev_class = class_create(THIS_MODULE, "cman_drv_class");
 #else
-	dev_class = class_create("cman_drv_class");
+    dev_class = class_create("cman_drv_class");
 #endif
-	if (IS_ERR(dev_class)) {
-		result = -EEXIST;
-		pr_err("Cannot create the struct class for device\n");
-		goto fail_create_class;
-	}
-	dev_class->dev_uevent = cman_drv_dev_uevent;
+    if (IS_ERR(dev_class)) {
+        result = -EEXIST;
+        pr_err("Cannot create the struct class for device\n");
+        goto fail_create_class;
+    }
+    dev_class->dev_uevent = cman_drv_dev_uevent;
 
-	/**
-	 *Creating device
-	 */
-	if (IS_ERR(device_create(dev_class, NULL, dev->dev_num, NULL, "cman_dev"))) {
-		result = -EINVAL;
-		pr_err("Cannot create the device\n");
-		goto fail_create_device;
-	}
+    /**
+     *Creating device
+     */
+    if (IS_ERR(device_create(dev_class, NULL, dev->dev_num, NULL, "cman_dev"))) {
+        result = -EINVAL;
+        pr_err("Cannot create the device\n");
+        goto fail_create_device;
+    }
 
-	process_id = 0;
-	opens_num = 0;
+    process_id = 0;
+    opens_num = 0;
 
-	mutex_init(&cman_lock);
+    mutex_init(&cman_lock);
 
-	mutex_lock(&cman_lock);
-	result = cman_drv_platform_info_init();
-	mutex_unlock(&cman_lock);
-	if (result < 0)
-		goto fail_platform_init;
-	return 0;
+    mutex_lock(&cman_lock);
+    result = cman_drv_platform_info_init();
+    mutex_unlock(&cman_lock);
+    if (result < 0)
+        goto fail_platform_init;
+    return 0;
 
 fail_platform_init:
-	device_destroy(dev_class, dev->dev_num);
+    device_destroy(dev_class, dev->dev_num);
 fail_create_device:
-	class_destroy(dev_class);
+    class_destroy(dev_class);
 fail_create_class:
-	cdev_del(&dev->cdev);
+    cdev_del(&dev->cdev);
 fail_add_cdev:
-	unregister_chrdev_region(dev->dev_num, DEVICE_COUNT);
+    unregister_chrdev_region(dev->dev_num, DEVICE_COUNT);
 fail_alloc_chrdev_region:
-	return result;
+    return result;
 #else
-	return 0;
+    return 0;
 #endif
 }
 
@@ -615,10 +612,10 @@ fail_alloc_chrdev_region:
 static void __exit cman_drv_exit(void)
 {
 #ifdef CONFIG_ARCH_HISI
-	device_destroy(dev_class, dev->dev_num);
-	class_destroy(dev_class);
-	cdev_del(&dev->cdev);
-	unregister_chrdev_region(dev->dev_num, DEVICE_COUNT);
+    device_destroy(dev_class, dev->dev_num);
+    class_destroy(dev_class);
+    cdev_del(&dev->cdev);
+    unregister_chrdev_region(dev->dev_num, DEVICE_COUNT);
 #endif
 }
 
