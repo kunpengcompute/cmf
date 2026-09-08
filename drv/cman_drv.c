@@ -94,21 +94,21 @@ static noinline s32 cman_drv_l2_check_set_masks(u64 l2_partition_dmask, u64 l2_p
 {
     if (l2_partition_dmask > hisi_hw_caps.l2.max_mask) {
         pr_err("L2 cache way data mask is out of boundaries\n");
-        return EINVAL;
+        return -EINVAL;
     }
     if (l2_partition_imask > hisi_hw_caps.l2.max_mask) {
         pr_err("L2 cache way instruction mask is out of boundaries\n");
-        return EINVAL;
+        return -EINVAL;
     }
     if (hweight64(l2_partition_dmask & hisi_hw_caps.l2.max_mask) > L2_NUM_ALLOWED_CWS(hisi_hw_caps.l2.cws_num)) {
         pr_err("L2 Data mask - masking more than %llu ways may cause L2 Cache and CPU hang\n",
                L2_NUM_ALLOWED_CWS(hisi_hw_caps.l2.cws_num));
-        return EPERM;
+        return -EPERM;
     }
     if (hweight64(l2_partition_imask & hisi_hw_caps.l2.max_mask) > L2_NUM_ALLOWED_CWS(hisi_hw_caps.l2.cws_num)) {
         pr_err("L2 Instruction mask - masking more than %llu ways may cause L2 Cache and CPU hang\n",
                L2_NUM_ALLOWED_CWS(hisi_hw_caps.l2.cws_num));
-        return EPERM;
+        return -EPERM;
     }
 
     return 0;
@@ -147,7 +147,7 @@ static noinline u64 cman_drv_l2_part_construct_regval(u64 l2_partition_dmask, u6
  *
  * @param  arg Arguments passed from the userspace.
  * @return     0 in case of success.
- *             EBADE         Wrong kernel-space address (fail to copy data between user- and
+ *             EFAULT        Wrong user-space address (fail to copy data between user- and
  *             kernel spaces, etc.).
  *             EINVAL        Some of input parameters is incorrect.
  *             ECANCELED     CPU is not online.
@@ -160,16 +160,16 @@ static noinline s64 cman_drv_l2_partition_get(struct l2_partition_ioctl_args __u
 
     if (copy_from_user(&args, arg, sizeof(struct l2_partition_ioctl_args))) {
         pr_err("Failed to copy data from userspace\n");
-        return EBADE;
+        return -EFAULT;
     }
 
     if (args.cpu < 0 || args.cpu >= nr_cpu_ids) {
         pr_err("cpu id %d is out of boundaries\n", args.cpu);
-        return EINVAL;
+        return -EINVAL;
     }
 
     if (!cman_drv_is_cpu_online(args.cpu))
-        return ECANCELED;
+        return -ECANCELED;
 
     ret = set_cpus_allowed_ptr(current, cpumask_of(args.cpu));
     if (ret != 0) {
@@ -185,7 +185,7 @@ static noinline s64 cman_drv_l2_partition_get(struct l2_partition_ioctl_args __u
 
     if (copy_to_user(arg, &args, sizeof(struct l2_partition_ioctl_args))) {
         pr_err("Failed to copy data to userspace\n");
-        return EBADE;
+        return -EFAULT;
     }
 
     return 0;
@@ -205,7 +205,7 @@ static noinline s64 cman_drv_l2_partition_set_cpu(s32 cpu, u64 val)
     s32 ret;
 
     if (!cman_drv_is_cpu_online(cpu))
-        return ECANCELED;
+        return -ECANCELED;
 
     ret = set_cpus_allowed_ptr(current, cpumask_of(cpu));
     if (ret != 0) {
@@ -215,7 +215,7 @@ static noinline s64 cman_drv_l2_partition_set_cpu(s32 cpu, u64 val)
 
     if (!cman_drv_l2_partition_reg_write(val)) {
         pr_err("Could not write to L2 I/D partition register for CPU: %d\n", cpu);
-        return EIO;
+        return -EIO;
     }
 
     return 0;
@@ -226,7 +226,7 @@ static noinline s64 cman_drv_l2_partition_set_cpu(s32 cpu, u64 val)
  *
  * @param  arg Arguments passed from the userspace.
  * @return     0 in case of success.
- *             EBADE         Wrong kernel-space address (fail to copy data between user- and
+ *             EFAULT        Wrong user-space address (fail to copy data between user- and
  *             kernel spaces, etc.).
  *             EINVAL        Provided L2 I/D partition mask is out of boundaries (exceeds maximum value).
  *             EPERM         Provided L2 I/D partition mask cuts off more instructions or data than allowed by HW.
@@ -241,7 +241,7 @@ static noinline s64 cman_drv_l2_partition_set(struct l2_partition_ioctl_args __u
 
     if (copy_from_user(&args, arg, sizeof(struct l2_partition_ioctl_args))) {
         pr_err("Failed to copy data from userspace\n");
-        return EBADE;
+        return -EFAULT;
     }
 
     ret = cman_drv_l2_check_set_masks(args.l2_partition_dmask, args.l2_partition_imask);
@@ -252,7 +252,7 @@ static noinline s64 cman_drv_l2_partition_set(struct l2_partition_ioctl_args __u
 
     if (args.cpu < 0 || args.cpu >= nr_cpu_ids) {
         pr_err("cpu id %d is out of boundaries\n", args.cpu);
-        return EINVAL;
+        return -EINVAL;
     } else {
         ret = cman_drv_l2_partition_set_cpu(args.cpu, l2_partition_regval);
         if (ret != 0)
@@ -269,7 +269,7 @@ static noinline s64 cman_drv_l2_partition_set(struct l2_partition_ioctl_args __u
  *
  * @param  arg Arguments passed from the userspace.
  * @return     0 in case of success.
- *             EBADE Wrong kernel-space address (fail to copy data between user- and
+ *             EFAULT Wrong user-space address (fail to copy data between user- and
  *             kernel spaces, etc.).
  */
 static noinline s64 cman_drv_version(s32 __user *arg)
@@ -278,7 +278,7 @@ static noinline s64 cman_drv_version(s32 __user *arg)
 
     if (copy_to_user(arg, &args, sizeof(args))) {
         pr_err("Failed to copy data to userspace\n");
-        return EBADE;
+        return -EFAULT;
     }
 
     return 0;
@@ -289,7 +289,7 @@ static noinline s64 cman_drv_version(s32 __user *arg)
  *
  * @param  arg Arguments passed from the userspace.
  * @return     0 in case of success.
- *             EBADE Wrong kernel-space address (fail to copy data between user- and
+ *             EFAULT Wrong user-space address (fail to copy data between user- and
  *             kernel spaces, etc.).
  */
 static noinline s64 cman_drv_get_hw_info(struct hw_info_ioctl_args __user *arg)
@@ -299,7 +299,7 @@ static noinline s64 cman_drv_get_hw_info(struct hw_info_ioctl_args __user *arg)
 
     if (copy_to_user(arg, &args, sizeof(struct hw_info_ioctl_args))) {
         pr_err("Failed to copy data to userspace\n");
-        return EBADE;
+        return -EFAULT;
     }
 
     return 0;
@@ -318,7 +318,7 @@ static noinline s64 cman_drv_reset_l2_partition_cpu(s32 cpu)
     s32 ret;
 
     if (!cman_drv_is_cpu_online(cpu))
-        return ECANCELED;
+        return -ECANCELED;
 
     ret = set_cpus_allowed_ptr(current, cpumask_of(cpu));
     if (ret != 0) {
@@ -328,7 +328,7 @@ static noinline s64 cman_drv_reset_l2_partition_cpu(s32 cpu)
 
     if (!cman_drv_l2_partition_reg_write(REG_CLEAN)) {
         pr_err("L2 I/D partition configuration reset failed for CPU: %d\n", cpu);
-        return EIO;
+        return -EIO;
     }
 
     return 0;
@@ -338,7 +338,7 @@ static noinline s64 cman_drv_reset_l2_partition_cpu(s32 cpu)
  * Accepts userspace data and resets L2 partition configuration.
  * @param  arg  Arguments passed from the userspace.
  * @return      0 in case of successful reset operation.
- *              EBADE         Wrong kernel-space address (fail to copy data between user- and
+ *              EFAULT        Wrong user-space address (fail to copy data between user- and
  *              kernel spaces, etc.).
  *              EINVAL        Some of input parameters is incorrect (e.g. wrong cpu).
  *              ECANCELED     CPU is not online.
@@ -351,12 +351,12 @@ static noinline s64 cman_drv_reset_l2_partition(s32 __user *arg)
 
     if (copy_from_user(&cpu, arg, sizeof(s32))) {
         pr_err("Failed to copy userspace data\n");
-        return EBADE;
+        return -EFAULT;
     }
 
     if (cpu < 0 || cpu >= nr_cpu_ids) {
         pr_err("cpu id %d is out of boundaries\n", cpu);
-        return EINVAL;
+        return -EINVAL;
     } else {
         ret = cman_drv_reset_l2_partition_cpu(cpu);
         if (ret != 0)
@@ -377,7 +377,7 @@ static noinline s64 cman_drv_reset_l2_partition(s32 __user *arg)
  * @param  cmd  ioctl command that was called from the userspace.
  * @param  arg  Arguments passed from the userspace.
  * @return      0 in case of successful ioctl execution.
- *              EBADE         Wrong kernel-space address (fail to copy data between user- and
+ *              EFAULT        Wrong user-space address (fail to copy data between user- and
  *              kernel spaces, etc.).
  *              EINVAL        Some of input parameters is incorrect (e.g. wrong ccl).
  *              EPERM         Provided L2 I/D partition mask cuts off more instructions or data than allowed by HW.
@@ -395,7 +395,7 @@ static noinline s64 cman_drv_ioctl_unsafe(u32 cmd, unsigned long arg)
         case CMAN_VERSION: return cman_drv_version((s32 __user *)uarg);
         case CMAN_HW_INFO: return cman_drv_get_hw_info((struct hw_info_ioctl_args __user *)uarg);
         case CMAN_RESET_L2_PART: return cman_drv_reset_l2_partition((s32 __user *)uarg);
-        default: return ENOTTY;
+        default: return -ENOTTY;
     }
 }
 
@@ -409,7 +409,7 @@ static noinline s64 cman_drv_ioctl_unsafe(u32 cmd, unsigned long arg)
  * @param  cmd  ioctl command that was called from the userspace.
  * @param  arg  Arguments passed from the userspace.
  * @return      0 in case of successful ioctl execution.
- *              EBADE         Wrong kernel-space address (fail to copy data between user- and
+ *              EFAULT        Wrong user-space address (fail to copy data between user- and
  *              kernel spaces, etc.).
  *              EINVAL        Some of input parameters is incorrect (e.g. wrong ccl).
  *              EPERM         Provided L2 I/D partition mask cuts off more instructions or data than allowed by HW.
