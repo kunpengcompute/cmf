@@ -1,6 +1,6 @@
 # Best Practices
 
-The Ascend 800I A3 inference server is used as an example. Set up the software environment and install the inference framework [vLLM-Ascend](https://github.com/vllm-project/vllm-ascend) by following instructions in the *CANN Installation Guide*. Contact Huawei technical engineers to obtain the *CANN Installation Guide*. After the setup is complete, load the CMF driver and enable the L2 I-cache/D-cache separation feature to accelerate inference.
+The Ascend 800I A3 inference server is used as an example. Set up the software environment and install the inference framework [vLLM-Ascend](https://github.com/vllm-project/vllm-ascend) by following instructions in the *CANN Installation Guide*. After the setup is complete, load the CMF driver and enable the L2 I-cache/D-cache separation feature to accelerate inference.
 
 ## Binding Specified Threads to Cores
 
