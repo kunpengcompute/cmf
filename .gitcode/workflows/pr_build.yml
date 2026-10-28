@@ -9,19 +9,14 @@ on:
       pr_id:
         required: true
         type: string
-      runs_on_arch:
-        required: false
-        type: string
-        default: "arm"
       target_branch:
         required: true
         type: string
 jobs:
   JOB_Compile:
-    name: Compile
+    name: Build
     select: selected_by_default
-    needs: [ ]
-    runs-on: [ self-hosted, os=euler, arch=arm64, type=pr, flavor=medium ]
+    runs-on: [self-hosted, os=euler, arch=arm64, type=pr, flavor=large]
     container:
       image: ${{ inputs.CP_DOCKER_IMG }}
       # options: --user root
@@ -34,18 +29,9 @@ jobs:
           allow-unsafe-pr-checkout: true
           ref: refs/merge-requests/${{ inputs.pr_id }}/merge
 
-      # - name: oidc-auth
-      #   uses: huaweicloud-oidc-auth
-      #   with:
-      #     audience: mindie_pr_trust
-      #     region: cn-north-4
-      #     agency_urn: iam::0d335fcedd00f3140f8ac01eaca892e0:agency:mindie_pr_trust
-      #     provider_urn: iam::0d335fcedd00f3140f8ac01eaca892e0:oidcProvider:mindie_pr_trust
-
-      - name: Execute_shell
+      - name: build
         id: exec_shell_step
         run: |-
-            set -e
-            mkdir build
-            rpm -qa | grep kernel | sort
-            pushd build && cmake ../ && sudo make drv && sudo make -j16 && popd
+            set -ex
+            chmod +x .gitcode/scripts/build.sh
+            bash .gitcode/scripts/build.sh
