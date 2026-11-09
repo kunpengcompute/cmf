@@ -1,5 +1,7 @@
 # 安装指南
 
+本文档介绍CMF的安装指南，涵盖环境要求、源码获取、编译步骤与驱动使用说明，适用于需要在鲲鹏服务器上安装并使用CMF的用户。
+
 ## 环境要求
 
 为保证您可以顺利地使用CMF，请确保所使用的环境信息在本章节提供的已验证环境范围内。
@@ -51,7 +53,7 @@ git clone --branch v1.0.0 --depth 1 https://gitcode.com/boostkit/cmf.git
 
         回显如下。
 
-        ```bash
+        ```output
         Linux localhost.localdomain 5.10.0-216.0.0.115.oe2203sp4.aarch64 #1 SMP Thu Jun 27 15:22:10 CST 2024 aarch64 aarch64 aarch64 GNU/Linux
         ```
 
@@ -107,7 +109,7 @@ git clone --branch v1.0.0 --depth 1 https://gitcode.com/boostkit/cmf.git
 
     若已成功加载驱动，则回显如下图所示。
 
-    ![](figures/zh-cn_image_0000002518390200.png)
+    ![驱动使用说明示意图（lsmod | grep cman 命令回显中已成功加载cman驱动的截图）](figures/zh-cn_image_0000002518390200.png)
 
     若未加载驱动，则无回显信息。
 
@@ -115,7 +117,7 @@ git clone --branch v1.0.0 --depth 1 https://gitcode.com/boostkit/cmf.git
     1. 进入cman.ko所在的目录“drv”。
 
         ```bash
-        cd drv
+        cd ../drv
         ```
 
     2. 加载驱动。
@@ -129,3 +131,9 @@ git clone --branch v1.0.0 --depth 1 https://gitcode.com/boostkit/cmf.git
     ```bash
     rmmod -s cman
     ```
+
+## 修订记录
+
+| 文档版本 | 发布日期 | 修改说明 |
+| :--- | :--- | :--- |
+| 01 | 2026-06-30 | 第一次正式发布。 |
