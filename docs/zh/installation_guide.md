@@ -117,7 +117,7 @@ git clone --branch v1.0.0 --depth 1 https://gitcode.com/boostkit/cmf.git
     1. 进入cman.ko所在的目录“drv”。
 
         ```bash
-        cd ../drv
+        cd drv
         ```
 
     2. 加载驱动。

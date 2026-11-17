@@ -22,7 +22,6 @@
     ```bash
     THDNAME="acl_thread"
     THREADS=`ps -Te | grep ${THDNAME} | grep -v grep | awk '!a[$1]++' | awk '{print $1}'`
-    # 采集含acl_thread的进程，按进程号去重后赋给THREADS（主进程ID列表），输出多行PID供后续taskset绑核使用
     ```
 
     显示NPU的进程号。
