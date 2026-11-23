@@ -1,20 +1,22 @@
 // SPDX-License-Identifier: GPL-2.0
 
+/*
+ * Copyright (c) 2026 Huawei Technologies Co., Ltd.
+ * All rights reserved.
+ *
+ * Licensed under the License;
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 /**
- * Copyright (C) 2025 Huawei Technologies Co., Ltd.
- * 
- * This program is free software; you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
- * (at your option) any later version.
- * 
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- * 
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, see <https://www.gnu.org/licenses/>.
  *
  * @file hw_regs_access.c
  * @brief Hisilicon HW registers access related implementations
@@ -30,32 +32,32 @@
 /**
  * Definition for core registers READ functions implementation
  */
-#define READ_CORE_REG_FUNC(reg, name)                 \
-    u64 cman_drv_##name##_read(void)                  \
-	{                                                 \
-		u64 val = 0;                                  \
-		asm volatile("dsb sy" ::: "memory");          \
-		asm volatile("isb" ::: "memory");             \
-		asm volatile("MRS %0, " #reg "" : "=r"(val)); \
-		asm volatile("isb" ::: "memory");             \
-		return val;                                   \
-	}
+#define READ_CORE_REG_FUNC(reg, name)                                                                                  \
+    u64 cman_drv_##name##_read(void)                                                                                   \
+    {                                                                                                                  \
+        u64 val = 0;                                                                                                   \
+        asm volatile("dsb sy" ::: "memory");                                                                           \
+        asm volatile("isb" ::: "memory");                                                                              \
+        asm volatile("MRS %0, " #reg "" : "=r"(val));                                                                  \
+        asm volatile("isb" ::: "memory");                                                                              \
+        return val;                                                                                                    \
+    }
 
 /**
  * Definition for core registers WRITE functions implementation
  */
-#define WRITE_CORE_REG_FUNC(reg, name)              \
-    bool cman_drv_##name##_write(u64 val)           \
-	{                                               \
-		u64 read_val;                               \
-		asm volatile("dsb sy" ::: "memory");        \
-		asm volatile("isb" ::: "memory");           \
-		asm volatile("MSR " #reg ",%0" ::"r"(val)); \
-		asm volatile("isb" ::: "memory");           \
-		asm volatile("dsb sy" ::: "memory");        \
-		read_val = cman_drv_##name##_read();        \
-		return read_val == val;                     \
-	}
+#define WRITE_CORE_REG_FUNC(reg, name)                                                                                 \
+    bool cman_drv_##name##_write(u64 val)                                                                              \
+    {                                                                                                                  \
+        u64 read_val;                                                                                                  \
+        asm volatile("dsb sy" ::: "memory");                                                                           \
+        asm volatile("isb" ::: "memory");                                                                              \
+        asm volatile("MSR " #reg ",%0" ::"r"(val));                                                                    \
+        asm volatile("isb" ::: "memory");                                                                              \
+        asm volatile("dsb sy" ::: "memory");                                                                           \
+        read_val = cman_drv_##name##_read();                                                                           \
+        return read_val == val;                                                                                        \
+    }
 
 READ_CORE_REG_FUNC(S3_1_c0_c0_0, ccsidr_el1)
 WRITE_CORE_REG_FUNC(S3_1_c0_c0_0, ccsidr_el1)

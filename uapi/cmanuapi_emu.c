@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: GPL-2.0
 
-/**
- * Copyright (C) 2025 Huawei Technologies Co., Ltd.
- * 
- * This program is free software; you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
- * (at your option) any later version.
- * 
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- * 
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, see <https://www.gnu.org/licenses/>.
+/*
+ * Copyright (c) 2026 Huawei Technologies Co., Ltd.
+ * All rights reserved.
+ *
+ * Licensed under the License;
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 #include <errno.h>
@@ -25,20 +25,18 @@
 #include "cmanuapi_emu.h"
 
 /* Hard-code and non-multithread implementation is probably OK since that is mostly for testing purposes */
-#define NUM_CPUS    128
+#define NUM_CPUS 128
 #define MAX_L2_MASK 0xFF
-#define L2_CWS      8
+#define L2_CWS 8
 
-typedef struct CPU_EMU
-{
-    struct
-    {
+typedef struct CPU_EMU {
+    struct {
         unsigned long dmask;
         unsigned long imask;
     } l2;
 } CPU_t;
 
-static CPU_t* cpus_EMU = NULL;
+static CPU_t *cpus_EMU = NULL;
 
 void fini_EMU(void)
 {
@@ -52,10 +50,9 @@ int cman_uapi_init_EMU(void)
 {
     size_t i = 0;
 
-    cpus_EMU = (CPU_t*)malloc(sizeof(CPU_t) * NUM_CPUS);
+    cpus_EMU = (CPU_t *)malloc(sizeof(CPU_t) * NUM_CPUS);
 
-    for (i = 0; i < NUM_CPUS; i++)
-    {
+    for (i = 0; i < NUM_CPUS; i++) {
         cpus_EMU[i].l2.dmask = 0;
         cpus_EMU[i].l2.imask = 0;
     }
@@ -65,10 +62,9 @@ int cman_uapi_init_EMU(void)
     return 0;
 }
 
-ssize_t cman_uapi_l2_partition_get_EMU(int cpu, unsigned long* dmask, unsigned long* imask)
+ssize_t cman_uapi_l2_partition_get_EMU(int cpu, unsigned long *dmask, unsigned long *imask)
 {
-    if ((cpu < 0) || (cpu >= NUM_CPUS) || dmask == NULL || imask == NULL)
-    {
+    if ((cpu < 0) || (cpu >= NUM_CPUS) || dmask == NULL || imask == NULL) {
         errno = EINVAL;
         return -1;
     }
@@ -86,14 +82,12 @@ ssize_t cman_uapi_l2_partition_set_EMU(int cpu, unsigned long dmask, unsigned lo
     sidp_dmask = dmask;
     sidp_imask = imask;
 
-    if ((cpu < -1) || (cpu >= NUM_CPUS))
-    {
+    if ((cpu < -1) || (cpu >= NUM_CPUS)) {
         errno = EINVAL;
         return -1;
     }
 
-    if (dmask > MAX_L2_MASK || imask > MAX_L2_MASK)
-    {
+    if (dmask > MAX_L2_MASK || imask > MAX_L2_MASK) {
         errno = EINVAL;
         return -1;
     }
@@ -102,8 +96,7 @@ ssize_t cman_uapi_l2_partition_set_EMU(int cpu, unsigned long dmask, unsigned lo
         dcount += sidp_dmask & 1;
         sidp_dmask >>= 1;
     }
-    if (dcount > (L2_CWS - 2))
-    {
+    if (dcount > (L2_CWS - 2)) {
         errno = EPERM;
         return -1;
     }
@@ -112,22 +105,17 @@ ssize_t cman_uapi_l2_partition_set_EMU(int cpu, unsigned long dmask, unsigned lo
         icount += sidp_imask & 1;
         sidp_imask >>= 1;
     }
-    if (icount > (L2_CWS - 2))
-    {
+    if (icount > (L2_CWS - 2)) {
         errno = EPERM;
         return -1;
     }
 
-    if (cpu == -1)
-    {
-        for (int i = 0; i < NUM_CPUS; i++)
-        {
+    if (cpu == -1) {
+        for (int i = 0; i < NUM_CPUS; i++) {
             cpus_EMU[i].l2.dmask = dmask;
             cpus_EMU[i].l2.imask = imask;
         }
-    }
-    else
-    {
+    } else {
         cpus_EMU[cpu].l2.dmask = dmask;
         cpus_EMU[cpu].l2.imask = imask;
     }
@@ -137,9 +125,7 @@ ssize_t cman_uapi_l2_partition_set_EMU(int cpu, unsigned long dmask, unsigned lo
 
 hw_info_ioctl_args_t cman_uapi_hw_info_EMU(void)
 {
-    hw_info_ioctl_args_t args = {
-        .l2_segment_size = 64 * 1024,
-        .l2_capacity = 512 * 1024 };
+    hw_info_ioctl_args_t args = {.l2_segment_size = 64 * 1024, .l2_capacity = 512 * 1024};
 
     return args;
 }
@@ -148,20 +134,14 @@ int cman_uapi_reset_l2_partition_EMU(int cpu)
 {
     errno = 0;
 
-    if ((cpu < -1) || (cpu >= NUM_CPUS))
-    {
+    if ((cpu < -1) || (cpu >= NUM_CPUS)) {
         errno = EINVAL;
         return -1;
-    }
-    else if(cpu >=0)
-    {
+    } else if (cpu >= 0) {
         cpus_EMU[cpu].l2.dmask = 0;
         cpus_EMU[cpu].l2.imask = 0;
-    }
-    else
-    {
-        for (size_t i = 0; i < NUM_CPUS; i++)
-        {
+    } else {
+        for (size_t i = 0; i < NUM_CPUS; i++) {
             cpus_EMU[i].l2.dmask = 0;
             cpus_EMU[i].l2.imask = 0;
         }
