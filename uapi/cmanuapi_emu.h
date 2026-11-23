@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: GPL-2.0
 
-/**
- * Copyright (C) 2025 Huawei Technologies Co., Ltd.
- * 
- * This program is free software; you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
- * (at your option) any later version.
- * 
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- * 
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, see <https://www.gnu.org/licenses/>.
+/*
+ * Copyright (c) 2026 Huawei Technologies Co., Ltd.
+ * All rights reserved.
+ *
+ * Licensed under the License;
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 /** @file cmanuapi_emu.h
@@ -34,7 +34,7 @@ extern "C" {
 
 void fini_EMU(void);
 int cman_uapi_init_EMU(void);
-ssize_t cman_uapi_l2_partition_get_EMU(int cpu, unsigned long* dmask, unsigned long* imask);
+ssize_t cman_uapi_l2_partition_get_EMU(int cpu, unsigned long *dmask, unsigned long *imask);
 ssize_t cman_uapi_l2_partition_set_EMU(int cpu, unsigned long dmask, unsigned long imask);
 hw_info_ioctl_args_t cman_uapi_hw_info_EMU(void);
 int cman_uapi_reset_l2_partition_EMU(int cpu);
