@@ -11,7 +11,7 @@
 **图 1** 不同模块NPU业务绑核示意图
 
 <a name="fig58751642412"></a><a id="不同模块NPU业务绑核示意图"></a>
-![](figures/不同模块NPU业务绑核示意图.png "不同模块NPU业务绑核示意图")
+![NPU中断、主进程与ACL线程三个功能模块分别绑定到不同CPU核、并配置不同L2 I/D配比的绑核策略示意](figures/不同模块NPU业务绑核示意图.png "不同模块NPU业务绑核示意图")
 
 ## 线程ID查询
 
@@ -30,12 +30,12 @@
     echo $THREADS
     ```
 
-    ![](figures/1_zh-cn_image_0000002484455174.png)
+    ![执行echo $THREADS命令后终端回显的主进程进程号，用于确认主进程ID](figures/1_zh-cn_image_0000002484455174.png)
 
 - ACL线程ID查询命令。
 
     ```bash
-    for THREAD_ID in ${ THREADS[@]}
+    for THREAD_ID in ${THREADS[@]}
     do
         ACL=`ps -Te | grep ${THREAD_ID} | grep acl_thread | grep -v grep | awk '!a[$1]++' | awk '{print $2}'`
     done
@@ -47,7 +47,7 @@
     echo $ACL
     ```
 
-    ![](figures/1_zh-cn_image_0000002516535129.png)
+    ![执行echo $ACL命令后终端回显的ACL线程号，用于确认ACL线程ID](figures/1_zh-cn_image_0000002516535129.png)
 
 ## 执行绑核
 
@@ -86,7 +86,7 @@ cpumask为一个掩码值，其格式为16进制，其二进制表示的每一�
 - ACL线程绑核命令（例如将ACL线程绑定在CPU84、85），若推理服务在容器中执行，则以下命令在容器内执行，否则在物理机上执行。
 
     ```bash
-    for THREAD_ID in ${ THREADS[@]}
+    for THREAD_ID in ${THREADS[@]}
     do
         ACL=`ps -Te | grep ${THREAD_ID} | grep acl_thread | grep -v grep | awk '!a[$1]++' | awk '{print $2}'`
         taskset -acp 84-85 ${ACL}
@@ -106,3 +106,9 @@ cpumask为一个掩码值，其格式为16进制，其二进制表示的每一�
 ```
 
 在上述命令示例中，0xxxx为具体的L2 I/D分离配置，请参见[设置对应CPU核的L2 I/D配置](./user_guide.md#设置对应cpu核的l2-id配置)。
+
+## 修订记录
+
+| 文档版本 | 发布日期 | 修改说明 |
+| :--- | :--- | :--- |
+| 01 | 2026-06-30 | 第一次正式发布。 |
