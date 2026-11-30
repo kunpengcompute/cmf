@@ -1,0 +1,17 @@
+# 内核模块构建产物（drv/Makefile: make -C <kernel-build> M=$(PWD) modules）
+*.o
+*.ko
+*.mod
+*.mod.c
+*.cmd
+*.d
+.*.cmd
+.tmp_versions/
+*.symvers
+*.order
+
+# CMake 构建目录
+build/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
