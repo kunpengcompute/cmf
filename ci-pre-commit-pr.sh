@@ -1,3 +1,4 @@
+#!/bin/bash
 # Copyright (c) 2026 Huawei Technologies Co., Ltd.
 # All rights reserved.
 #
