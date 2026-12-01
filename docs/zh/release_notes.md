@@ -4,8 +4,9 @@
 
 ### 产品版本信息
 
-| 产品名称 | Kunpeng BoostKit |
+| 项目 | 内容 |
 | --- | --- |
+| 产品名称 | Kunpeng BoostKit |
 | 产品版本 | 25.3.0 |
 | 软件名称 | CMF（Cache Management Framework，缓存管理框架） |
 | 软件包版本 | 1.1.0 |
