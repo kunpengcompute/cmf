@@ -93,21 +93,19 @@ static void print_generic_error_msg(Configuration::Common::Mode mode, int cpu_id
 
 static void validate_cpu(po::variables_map parsedOptions, Configuration conf)
 {
-    int min_cpu_id = -1;
-
-    if (parsedOptions.count("start_cpu") && parsedOptions.count("end_cpu")) {
-        min_cpu_id = 0;
-    } else if (conf.common.mode == Configuration::Common::Mode::l2_restrict && !parsedOptions.count("reset") &&
-               !parsedOptions.count("d-mask") && !parsedOptions.count("i-mask")) {
-        std::cerr << "Error: the option \'--start_cpu,-s --end_cpu,-e\' is required for \'" << conf.common.mode
-                  << " get config\' mode, but missing" << std::endl;
+    if (conf.common.mode == Configuration::Common::Mode::unspecified) {
+        std::cerr << "Error: the option \'--mode,-m\' is required but missing" << std::endl;
         exit(1);
     }
-    if (conf.common.start_cpu < min_cpu_id || conf.common.start_cpu >= sysconf(_SC_NPROCESSORS_CONF)) {
+    if (!parsedOptions.count("start_cpu") || !parsedOptions.count("end_cpu")) {
+        std::cerr << "Error: the option \'--start_cpu,-s --end_cpu,-e\' is required, but missing" << std::endl;
+        exit(1);
+    }
+    if (conf.common.start_cpu < 0 || conf.common.start_cpu >= sysconf(_SC_NPROCESSORS_CONF)) {
         std::cerr << "Error: start_cpu ID " << conf.common.start_cpu << " is out of boundaries" << std::endl;
         exit(1);
     }
-    if (conf.common.end_cpu < min_cpu_id || conf.common.end_cpu >= sysconf(_SC_NPROCESSORS_CONF)) {
+    if (conf.common.end_cpu < 0 || conf.common.end_cpu >= sysconf(_SC_NPROCESSORS_CONF)) {
         std::cerr << "Error: end_cpu ID " << conf.common.end_cpu << " is out of boundaries" << std::endl;
         exit(1);
     }
@@ -238,7 +236,7 @@ int main(int argc, char *argv[])
                          "result in error. "
                          "If none of these options are specified, then the tool will operate in `get L2 restrict "
                          "config` mode.\n"
-                         "b) \'--start_cpu,-s --end_cpu,-e\' should be specified in `get L2 restrict config` mode.\n"
+                         "b) \'--start_cpu,-s --end_cpu,-e\' are required options.\n"
                          "c) It is not allowed to mask entire L2 cache, at least 2 bits in mask should be unset.\n"
                       << std::endl;
             exit(0);
